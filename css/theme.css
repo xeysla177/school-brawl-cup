@@ -1,0 +1,160 @@
+/* SCHOOL BRAWL CUP — hybrid Brawl Stars + esports theme */
+:root {
+  --bg: #0b0d19;
+  --bg-2: #111426;
+  --panel: #171b30;
+  --panel-2: #202642;
+  --yellow: #ffe04b;
+  --orange: #ff8a36;
+  --purple: #a879ff;
+  --line: rgba(255,255,255,.11);
+  --radius: 20px;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(119,78,255,.19), transparent 34%),
+    radial-gradient(ellipse at 94% 24%, rgba(255,132,48,.12), transparent 29%),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: auto, auto, 38px 38px, 38px 38px;
+}
+body:before {
+  background: radial-gradient(ellipse at 50% 100%, rgba(62,90,190,.09), transparent 42%);
+}
+.topbar {
+  height: 82px;
+  margin-top: 12px;
+  padding: 0 22px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background: rgba(14,17,32,.78);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.2);
+}
+.brand-mark {
+  border-radius: 13px;
+  box-shadow: 0 0 0 4px rgba(255,212,71,.09), 0 8px 26px rgba(255,145,54,.25);
+}
+.brand-name { letter-spacing: 1.6px; }
+.main-nav { gap: 27px; }
+.main-nav a { transition: color .2s, transform .2s; }
+.main-nav a:hover { transform: translateY(-2px); color: var(--yellow); }
+.main-nav a.active:after {
+  height: 3px;
+  box-shadow: 0 0 13px rgba(255,224,75,.7);
+}
+.hero { min-height: 600px; }
+.hero h1, .page-heading h1 {
+  text-shadow: 0 8px 35px rgba(0,0,0,.28);
+}
+.hero-art { filter: drop-shadow(0 25px 35px rgba(0,0,0,.22)); }
+.art-orbit {
+  border-style: dashed;
+  animation: cup-orbit 36s linear infinite;
+}
+.orbit-two { animation-direction: reverse; animation-duration: 48s; }
+@keyframes cup-orbit { to { transform: rotate(337deg); } }
+.art-card { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.hero-art:hover .card-back { transform: rotate(-15deg) translate(-68px,0); }
+.hero-art:hover .card-front { transform: rotate(12deg) translate(42px,2px); }
+
+.stats-strip, .step-card, .team-card, .form-panel, .login-panel,
+.dash-stat, .aside-sticky {
+  box-shadow: 0 16px 45px rgba(0,0,0,.16);
+}
+.stats-strip {
+  border-color: rgba(255,255,255,.13);
+  background: linear-gradient(115deg, rgba(37,42,70,.8), rgba(19,22,39,.84));
+}
+.step-card, .team-card, .form-panel, .login-panel {
+  border-color: rgba(255,255,255,.105);
+  background: linear-gradient(145deg, rgba(34,39,66,.94), rgba(19,22,39,.96));
+}
+.step-card, .team-card {
+  transition: transform .25s, border-color .25s, box-shadow .25s;
+}
+.step-card:hover, .team-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,224,75,.42);
+  box-shadow: 0 20px 50px rgba(0,0,0,.28), 0 0 24px rgba(255,190,64,.07);
+}
+.step-icon { filter: drop-shadow(0 5px 12px rgba(255,190,64,.18)); }
+.team-card:after { background: rgba(255,190,64,.12); }
+.team-card h3 { letter-spacing: -.3px; }
+
+.button { border-radius: 12px; letter-spacing: .35px; }
+.button-primary {
+  background: linear-gradient(115deg, #ffe96a 0%, #ffc13e 48%, #ff9142 100%);
+  box-shadow: 0 9px 28px rgba(255,165,55,.22), inset 0 1px rgba(255,255,255,.5);
+}
+.button-primary:hover {
+  box-shadow: 0 13px 34px rgba(255,165,55,.34);
+  filter: saturate(1.12);
+}
+.button-ghost {
+  border-color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.045);
+}
+.bottom-cta {
+  box-shadow: 0 25px 70px rgba(255,143,53,.13);
+  background: linear-gradient(115deg, #ffe66a 0%, #ffb341 52%, #ff7848 100%);
+}
+.rules-section {
+  background: linear-gradient(110deg, #14182b, #1a1830);
+  border-color: rgba(255,255,255,.08);
+}
+.rule-row { transition: padding .2s; }
+.rule-row:hover { padding-left: 9px; }
+.page-heading:after {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 4px;
+  margin-top: 23px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--yellow), var(--orange));
+  box-shadow: 0 0 18px rgba(255,190,64,.3);
+}
+.tournament-tabs, .admin-settings-card, .tournament-create-card,
+.tournament-info-card { border-radius: 16px; }
+.form-panel input, .login-panel input, .search-wrap input,
+.admin-filters input, .roster-toolbar select, .admin-filters select {
+  background: rgba(9,12,25,.72);
+  border-color: rgba(255,255,255,.13);
+  border-radius: 10px;
+}
+.form-panel input:focus, .login-panel input:focus, .search-wrap input:focus,
+.admin-filters input:focus, .roster-toolbar select:focus, .admin-filters select:focus {
+  border-color: rgba(255,224,75,.75);
+  box-shadow: 0 0 0 3px rgba(255,224,75,.08);
+}
+.footer { border-color: rgba(255,255,255,.12); }
+
+@media (max-width: 760px) {
+  .topbar {
+    width: calc(100% - 28px);
+    height: 70px;
+    margin-top: 8px;
+    padding: 0 15px;
+  }
+  .main-nav {
+    background: rgba(14,17,32,.97);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .hero { padding-top: 48px; }
+  .hero h1 { letter-spacing: -4px; }
+  .stats-strip { padding: 18px 10px; }
+  .stat-number { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
