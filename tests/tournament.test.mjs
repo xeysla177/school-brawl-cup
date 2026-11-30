@@ -1,14 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildBracket, getPlacements, RANKED_MAPS } from "../netlify/functions/_tournament.mjs";
+import { buildBracket, getPlacements, RANKED_MAPS, MAP_LABELS } from "../netlify/functions/_tournament.mjs";
 
 function teams(count) {
   return Array.from({ length: count }, (_, i) => ({ id: `team-${i + 1}` }));
 }
 
-test("Ranked catalog contains six modes and 24 maps", () => {
+test("Ranked catalog contains six modes and 24 maps with Russian labels", () => {
+  const maps = Object.values(RANKED_MAPS).flat();
   assert.equal(Object.keys(RANKED_MAPS).length, 6);
-  assert.equal(Object.values(RANKED_MAPS).flat().length, 24);
+  assert.equal(maps.length, 24);
+  assert.ok(maps.every(map => MAP_LABELS[map]));
+  assert.equal(new Set(Object.values(MAP_LABELS)).size, 24);
 });
 
 for (const count of [2, 3, 5, 6, 7, 8, 9, 13, 16]) {

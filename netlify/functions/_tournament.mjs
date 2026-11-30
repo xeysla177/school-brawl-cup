@@ -1,5 +1,33 @@
 import { randomUUID } from "node:crypto";
 
+
+export const MAP_LABELS = Object.freeze({
+  "Double Swoosh": "Двойной рывок",
+  "Gem Fort": "Крепость самоцветов",
+  "Hard Rock Mine": "Шахта",
+  "Undermine": "Подземные махинации",
+  "Bridge Too Far": "Слишком далеко",
+  "Hot Potato": "Горячая картошка",
+  "Kaboom Canyon": "Взрывной каньон",
+  "Safe Zone": "Безопасная зона",
+  "Dry Season": "Засушливый сезон",
+  "Hideout": "Убежище",
+  "Layer Cake": "Слоёный пирог",
+  "Shooting Star": "Падающая звезда",
+  "Center Stage": "В центре внимания",
+  "Pinball Dreams": "Пинбол",
+  "Sneaky Fields": "Хитрые поля",
+  "Triple Dribble": "Тройной финт",
+  "Dueling Beetles": "Битва жуков",
+  "Open Business": "Открытый бизнес",
+  "Parallel Plays": "Параллельная игра",
+  "Ring of Fire": "Огненное кольцо",
+  "Belle's Rock": "Скала Белль",
+  "Flaring Phoenix": "Пылающий феникс",
+  "New Horizons": "Новые горизонты",
+  "Out in the Open": "На открытом пространстве"
+});
+
 export const RANKED_MAPS = Object.freeze({
   "Захват кристаллов": ["Double Swoosh", "Gem Fort", "Hard Rock Mine", "Undermine"],
   "Ограбление": ["Bridge Too Far", "Hot Potato", "Kaboom Canyon", "Safe Zone"],

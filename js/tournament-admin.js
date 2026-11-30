@@ -19,6 +19,21 @@ document.addEventListener("DOMContentLoaded", () => {
     "Горячая зона": ["Dueling Beetles", "Open Business", "Parallel Plays", "Ring of Fire"],
     "Нокаут": ["Belle's Rock", "Flaring Phoenix", "New Horizons", "Out in the Open"]
   };
+  const MAP_LABELS = {
+    "Double Swoosh": "Двойной рывок", "Gem Fort": "Крепость самоцветов",
+    "Hard Rock Mine": "Шахта", "Undermine": "Подземные махинации",
+    "Bridge Too Far": "Слишком далеко", "Hot Potato": "Горячая картошка",
+    "Kaboom Canyon": "Взрывной каньон", "Safe Zone": "Безопасная зона",
+    "Dry Season": "Засушливый сезон", "Hideout": "Убежище",
+    "Layer Cake": "Слоёный пирог", "Shooting Star": "Падающая звезда",
+    "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
+    "Sneaky Fields": "Хитрые поля", "Triple Dribble": "Тройной финт",
+    "Dueling Beetles": "Битва жуков", "Open Business": "Открытый бизнес",
+    "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
+    "Belle's Rock": "Скала Белль", "Flaring Phoenix": "Пылающий феникс",
+    "New Horizons": "Новые горизонты", "Out in the Open": "На открытом пространстве"
+  };
+
   const MODES = Object.keys(MAPS);
 
   const dateText = value => value
@@ -66,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
     const mapList = MAPS[match.mode] || [];
     const mapOptions = `<option value="">Выбрать карту</option>` + mapList.map(map =>
-      `<option value="${escapeHTML(map)}" ${match.map === map ? "selected" : ""}>${escapeHTML(map)}</option>`
+      `<option value="${escapeHTML(map)}" ${match.map === map ? "selected" : ""}>${escapeHTML(MAP_LABELS[map] || map)}</option>`
     ).join("");
     const winnerOptions = [
       first ? `<option value="${first.id}" ${match.winner_team_id === first.id ? "selected" : ""}>${escapeHTML(first.team_name)}</option>` : "",
@@ -121,12 +136,28 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#tournament-edit-details").value = tournament.details || "";
 
     const teams = snapshot.teams || [];
+    const matches = snapshot.matches || [];
+    const canReorder = !matches.some(match => ["live", "completed"].includes(match.status));
+    const firstRound = matches.filter(match => Number(match.round_number) === 1)
+      .sort((a, b) => Number(a.match_number) - Number(b.match_number));
+    const optionHTML = selected => `<option value="">— пустой слот —</option>` +
+      teams.map(team => `<option value="${escapeHTML(team.id)}" ${team.id === selected ? "selected" : ""}>${escapeHTML(team.team_name)}</option>`).join("");
+    const editor = firstRound.length ? `<section class="bracket-editor">
+      <div class="bracket-editor-head"><div><b>РУЧНАЯ ЖЕРЕБЬЁВКА</b><p>Распредели команды по матчам первого раунда до начала игр.</p></div>
+      <button class="admin-action t-save-bracket" type="button" ${canReorder ? "" : "disabled"}>Сохранить сетку</button></div>
+      <div class="bracket-editor-grid">${firstRound.map(match => `<article class="bracket-editor-match" data-editor-match="${match.id}">
+        <b>Матч ${match.match_number}</b>
+        <label>Команда 1<select class="t-bracket-team1">${optionHTML(match.team1_id)}</select></label>
+        <label>Команда 2<select class="t-bracket-team2">${optionHTML(match.team2_id)}</select></label>
+      </article>`).join("")}</div>
+      ${canReorder ? '<small>Каждая команда должна быть выбрана ровно один раз. Количество BYE-слотов сохраняется.</small>' : '<small>Редактирование заблокировано: турнир уже начался.</small>'}
+    </section>` : "";
     const rounds = [...new Set((snapshot.matches || []).map(match => match.round_number))]
       .sort((a, b) => a - b);
     const hasBronzeMatch = (snapshot.matches || []).some(match =>
       match.match_number === 2 && match.round_number === rounds[rounds.length - 1]
     );
-    matchesRoot.innerHTML = rounds.map(round =>
+    matchesRoot.innerHTML = editor + rounds.map(round =>
       `<section class="t-admin-round">
         <h4>${round === rounds.length && hasBronzeMatch ? "ФИНАЛ И МАТЧ ЗА 3-Е МЕСТО" : round === rounds.length ? "ФИНАЛ" : round === rounds.length - 1 ? "ПОЛУФИНАЛЫ" : `РАУНД ${round}`}</h4>
         ${snapshot.matches.filter(match => match.round_number === round)
@@ -205,10 +236,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const maps = MAPS[event.target.value] || [];
     card.querySelector(".t-match-map").innerHTML =
       `<option value="">Выбрать карту</option>` +
-      maps.map(map => `<option value="${escapeHTML(map)}">${escapeHTML(map)}</option>`).join("");
+      maps.map(map => `<option value="${escapeHTML(map)}">${escapeHTML(MAP_LABELS[map] || map)}</option>`).join("");
   });
 
   matchesRoot.addEventListener("click", async event => {
+    if (event.target.closest(".t-save-bracket")) {
+      try {
+        const assignments = [...matchesRoot.querySelectorAll("[data-editor-match]")].map(row => ({
+          match_id: row.dataset.editorMatch,
+          team1_id: row.querySelector(".t-bracket-team1").value || null,
+          team2_id: row.querySelector(".t-bracket-team2").value || null
+        }));
+        await call({ action: "reorder_bracket", assignments });
+        message("Сетка сохранена. Команды распределены по новым слотам.");
+        await refresh();
+      } catch (error) {
+        message(error.message, true);
+      }
+      return;
+    }
     const card = event.target.closest(".t-admin-match");
     if (!card) return;
     const matchId = card.dataset.match;
@@ -219,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const map = maps[Math.floor(Math.random() * maps.length)];
         card.querySelector(".t-match-mode").value = mode;
         card.querySelector(".t-match-map").innerHTML = maps.map(item =>
-          `<option value="${escapeHTML(item)}" ${item === map ? "selected" : ""}>${escapeHTML(item)}</option>`
+          `<option value="${escapeHTML(item)}" ${item === map ? "selected" : ""}>${escapeHTML(MAP_LABELS[item] || item)}</option>`
         ).join("");
         await call({ action: "set_match", match_id: matchId, mode, map, selection_method: "random" });
         message("Случайные режим и карта назначены.");

@@ -225,6 +225,84 @@ export default async function handler(request) {
       return json(200, { ok: true });
     }
 
+    if (body.action === "reorder_bracket") {
+      const matches = await readMatches(tournament.id, env);
+      const firstRound = matches.filter(match => Number(match.round_number) === 1)
+        .sort((a, b) => Number(a.match_number) - Number(b.match_number));
+      if (!firstRound.length) return json(400, { error: "В сетке не найден первый раунд." });
+      if (matches.some(match => ["live", "completed"].includes(match.status))) {
+        return json(409, { error: "Переставлять команды можно только до начала матчей." });
+      }
+      if (!Array.isArray(body.assignments) || body.assignments.length !== firstRound.length) {
+        return json(400, { error: "Передайте все слоты первого раунда." });
+      }
+
+      const entries = await supabaseRequest(
+        `tournament_teams?select=id&tournament_id=eq.${encodeURIComponent(tournament.id)}`,
+        { env }
+      ) || [];
+      const allowed = new Set(entries.map(team => team.id));
+      const assignments = new Map();
+      for (const item of body.assignments) {
+        if (!UUID.test(item.match_id || "") ||
+            (item.team1_id != null && !allowed.has(item.team1_id)) ||
+            (item.team2_id != null && !allowed.has(item.team2_id)) ||
+            assignments.has(item.match_id)) {
+          return json(400, { error: "В слотах указана неизвестная команда или матч." });
+        }
+        assignments.set(item.match_id, item);
+      }
+      if (firstRound.some(match => !assignments.has(match.id))) {
+        return json(400, { error: "Не все матчи первого раунда указаны." });
+      }
+      const selected = firstRound.flatMap(match => {
+        const item = assignments.get(match.id);
+        return [item.team1_id || null, item.team2_id || null].filter(Boolean);
+      });
+      if (selected.length !== allowed.size || new Set(selected).size !== selected.length ||
+          selected.some(id => !allowed.has(id))) {
+        return json(400, { error: "Каждая команда должна встретиться в сетке ровно один раз." });
+      }
+      const byeSlots = firstRound.reduce((sum, match) => {
+        const item = assignments.get(match.id);
+        return sum + ((!item.team1_id || !item.team2_id) ? 1 : 0);
+      }, 0);
+      const originalByeCount = firstRound.filter(match => match.status === "bye").length;
+      if (byeSlots !== originalByeCount) {
+        return json(400, { error: "Количество свободных BYE-слотов менять нельзя." });
+      }
+
+      for (const match of firstRound) {
+        const item = assignments.get(match.id);
+        const team1 = item.team1_id || null;
+        const team2 = item.team2_id || null;
+        if (!team1 && team2) return json(400, { error: "Первый слот матча не может быть пустым." });
+        await patchById("tournament_matches", match.id, {
+          team1_id: team1,
+          team2_id: team2,
+          winner_team_id: team2 ? null : team1,
+          status: team2 ? "pending" : "bye",
+          score1: null,
+          score2: null,
+          mode: null,
+          map: null,
+          selection_method: "manual",
+          updated_at: new Date().toISOString()
+        }, env);
+      }
+
+      for (const match of matches.filter(item => Number(item.round_number) > 1)) {
+        await patchById("tournament_matches", match.id, {
+          team1_id: null, team2_id: null, winner_team_id: null,
+          score1: null, score2: null, mode: null, map: null,
+          selection_method: "manual", status: "pending",
+          updated_at: new Date().toISOString()
+        }, env);
+      }
+      await propagateWinners(await readMatches(tournament.id, env), env);
+      return json(200, { ok: true });
+    }
+
     if (body.action === "set_match") {
       if (!UUID.test(body.match_id || "")) return json(400, { error: "Некорректный матч." });
       const mode = cleanText(body.mode, 40);

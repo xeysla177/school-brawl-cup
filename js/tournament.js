@@ -10,6 +10,21 @@ document.addEventListener("DOMContentLoaded", () => {
   let historyLoaded = false;
   let activeData = null;
 
+  const MAP_LABELS = {
+    "Double Swoosh": "Двойной рывок", "Gem Fort": "Крепость самоцветов",
+    "Hard Rock Mine": "Шахта", "Undermine": "Подземные махинации",
+    "Bridge Too Far": "Слишком далеко", "Hot Potato": "Горячая картошка",
+    "Kaboom Canyon": "Взрывной каньон", "Safe Zone": "Безопасная зона",
+    "Dry Season": "Засушливый сезон", "Hideout": "Убежище",
+    "Layer Cake": "Слоёный пирог", "Shooting Star": "Падающая звезда",
+    "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
+    "Sneaky Fields": "Хитрые поля", "Triple Dribble": "Тройной финт",
+    "Dueling Beetles": "Битва жуков", "Open Business": "Открытый бизнес",
+    "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
+    "Belle's Rock": "Скала Белль", "Flaring Phoenix": "Пылающий феникс",
+    "New Horizons": "Новые горизонты", "Out in the Open": "На открытом пространстве"
+  };
+
   const dateText = value => value
     ? new Date(value).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short" })
     : "Пока не указано";
@@ -49,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <div class="bracket-meta">
         ${match.mode ? `<span>${escapeHTML(match.mode)}</span>` : ""}
-        ${match.map ? `<span>${escapeHTML(match.map)}</span>` : ""}
+        ${match.map ? `<span>${escapeHTML(MAP_LABELS[match.map] || match.map)}</span>` : ""}
       </div>
     </article>`;
   }
@@ -100,25 +115,6 @@ document.addEventListener("DOMContentLoaded", () => {
     </section>`;
   }
 
-  function currentMatchHTML(data) {
-    const teams = data.teams || [];
-    const matches = data.matches || [];
-    const match = matches.find(item => item.status === "live") ||
-      matches.find(item => item.status === "pending" && item.team1_id && item.team2_id);
-    if (!match) {
-      return '<div class="tournament-current-match"><span>ТЕКУЩИЙ МАТЧ</span><b>Сейчас матч не проводится</b></div>';
-    }
-    const finalRound = Math.max(...matches.map(item => Number(item.round_number) || 0));
-    const label = match.round_number === finalRound && match.match_number === 2
-      ? "МАТЧ ЗА 3-Е МЕСТО"
-      : match.round_number === finalRound ? "ФИНАЛ" : "СЛЕДУЮЩИЙ МАТЧ";
-    return `<div class="tournament-current-match">
-      <span>${match.status === "live" ? "СЕЙЧАС ИДЁТ МАТЧ" : label}</span>
-      <b>${escapeHTML(teamName(match.team1_id, teams))} <i>VS</i> ${escapeHTML(teamName(match.team2_id, teams))}</b>
-      <small>${match.mode ? escapeHTML(match.mode) : "Режим ещё не выбран"}${match.map ? ` · ${escapeHTML(match.map)}` : ""}</small>
-    </div>`;
-  }
-
   function tournamentHTML(data, archived = false) {
     const tournament = data.tournament;
     const teams = data.teams || [];
@@ -129,14 +125,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const finalRound = Math.max(...matches.map(item => Number(item.round_number) || 0));
     const hasBronzeMatch = matches.some(match => match.round_number === finalRound && match.match_number === 2);
     const champion = teams.find(team => team.id === tournament.champion_team_id);
+    const firstRoundCount = matches.filter(match => match.round_number === 1).length;
     const bracket = rounds.map(round => {
       const roundMatches = matches.filter(match => match.round_number === round);
       const title = rounds.length === 1 ? "Финал"
-        : round === finalRound && hasBronzeMatch ? "ФИНАЛ И МАТЧ ЗА 3-Е МЕСТО"
-        : round === finalRound ? "Финал"
-        : round === finalRound - 1 ? "Полуфиналы" : `Раунд ${round}`;
-      return `<section class="bracket-round"><h3>${title}</h3>
-        <div class="bracket-round-list">${roundMatches.map(match => matchHTML(match, teams, finalRound)).join("")}</div>
+        : round === finalRound && hasBronzeMatch ? "ФИНАЛ"
+        : round === finalRound ? "ФИНАЛ"
+        : round === finalRound - 1 ? "ПОЛУФИНАЛЫ" : `РАУНД ${round}`;
+      return `<section class="bracket-round" data-round="${round}">
+        <h3>${title}</h3>
+        <div class="bracket-round-list" style="--round-height:${Math.max(1, firstRoundCount) * 178}px">
+          ${roundMatches.map((match, index) => matchHTML(match, teams, finalRound)).join("")}
+        </div>
       </section>`;
     }).join("");
 
@@ -151,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `<div class="champion-card"><span>🏆 ЧЕМПИОН</span><b>${escapeHTML(champion.team_name)}</b></div>`
         : `<div class="tournament-live-state">${archived ? "ЗАВЕРШЁН" : "ТУРНИР ИДЁТ"}</div>`}
     </div>
-    ${!archived ? currentMatchHTML(data) : podiumHTML(data)}
+    ${podiumHTML(data)}
     ${archived ? placeTimeHTML(data) : ""}
     <div class="bracket-scroll"><div class="bracket-grid">${bracket}</div></div>
     <section class="tournament-participants">

@@ -82,3 +82,54 @@
   .info-row{grid-template-columns:1fr;gap:6px}
   .podium-grid{grid-template-columns:1fr}
 }
+
+
+/* SCHOOL BRAWL CUP 2.0 — esports bracket and organizer editor */
+.bracket-scroll{overflow-x:auto;overflow-y:hidden;padding:18px 8px 26px;scrollbar-color:#7864df #151522}
+.bracket-grid{align-items:stretch;gap:34px;min-width:max-content;position:relative}
+.bracket-round{width:278px;position:relative;min-height:100%}
+.bracket-round>h3{font-size:10px;letter-spacing:2px;color:#ffe45c;padding:0 0 12px;border-bottom:1px solid rgba(255,228,92,.2)}
+.bracket-round-list{height:var(--round-height);min-height:230px;display:flex;flex-direction:column;justify-content:space-around;gap:18px;position:relative;padding:14px 0}
+.bracket-match{position:relative;z-index:1;border:1px solid rgba(153,137,255,.2);border-radius:13px;background:linear-gradient(145deg,rgba(35,32,58,.98),rgba(20,20,34,.98));padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.bracket-match:hover{transform:translateY(-2px);border-color:rgba(255,228,92,.5);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.bracket-round:not(:last-child) .bracket-match:after{content:"";position:absolute;left:100%;top:50%;width:35px;border-top:2px solid rgba(255,218,76,.58)}
+.bracket-round:not(:first-child) .bracket-match:before{content:"";position:absolute;right:100%;top:50%;width:35px;border-top:2px solid rgba(255,218,76,.58)}
+.bracket-match-top{font-size:8px;letter-spacing:1.2px;color:#b8addc}
+.bracket-side{min-height:39px;align-items:center;background:rgba(8,9,20,.78);border:1px solid rgba(255,255,255,.045);padding:10px 11px;font-size:11px}
+.bracket-side.is-winner{border-color:rgba(255,228,92,.45);background:linear-gradient(90deg,rgba(255,218,76,.17),rgba(255,218,76,.04));color:#ffe45c}
+.bracket-score{font-size:9px;color:#a89bcf;padding:2px 0}
+.bracket-meta span{color:#e6dfff;background:rgba(135,103,255,.15);border:1px solid rgba(135,103,255,.16)}
+.bracket-round:last-child .bracket-match{border-color:rgba(255,218,76,.38);background:linear-gradient(145deg,rgba(69,53,24,.38),rgba(23,21,37,.98))}
+.bracket-round:last-child .bracket-match:first-child{box-shadow:0 0 24px rgba(255,218,76,.08)}
+.tournament-summary{background:radial-gradient(circle at 85% 20%,rgba(255,216,74,.12),transparent 34%),linear-gradient(120deg,#25213c,#171725);border-color:rgba(255,220,85,.2);box-shadow:0 15px 40px rgba(0,0,0,.18)}
+.champion-card{min-width:190px;text-align:center;border:1px solid rgba(255,220,85,.3);background:linear-gradient(135deg,rgba(255,214,65,.2),rgba(255,155,50,.08));color:#ffe45c}
+.champion-card b{font-size:19px}
+.tournament-podium{background:radial-gradient(circle at 50% 0,rgba(255,220,85,.1),transparent 55%),#191827;border-color:rgba(255,220,85,.24)}
+.podium-place{border:1px solid rgba(255,255,255,.06);background:linear-gradient(145deg,#242139,#151522);min-height:90px;align-content:center}
+.podium-place:first-child{border-color:rgba(255,220,85,.4);background:linear-gradient(145deg,rgba(255,210,65,.17),#191827)}
+.bracket-editor{margin:0 0 22px;padding:18px;border:1px solid rgba(255,220,85,.25);border-radius:14px;background:linear-gradient(140deg,rgba(38,33,62,.96),rgba(20,20,34,.96))}
+.bracket-editor-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.bracket-editor-head b{font-size:11px;letter-spacing:1.3px;color:#ffe45c}
+.bracket-editor-head p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.bracket-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bracket-editor-match{display:grid;grid-template-columns:1fr;gap:7px;padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(9,10,22,.55)}
+.bracket-editor-match>b{font-size:10px;color:#fff}
+.bracket-editor-match label{display:grid;gap:5px;font-size:9px;color:#b9b1d1}
+.bracket-editor-match select{width:100%;min-width:0;min-height:38px;border:1px solid rgba(155,137,255,.2);border-radius:7px;padding:8px;background:#11111e;color:#fff;font:10px Manrope,sans-serif}
+.bracket-editor>small{display:block;color:var(--muted);font-size:9px;margin-top:12px}
+.t-admin-match{border-color:rgba(153,137,255,.2);background:linear-gradient(145deg,#242139,#171725)}
+.t-admin-match-head b{color:#ffe45c}
+button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:680px){
+  .bracket-grid{gap:26px}
+  .bracket-round{width:250px}
+  .bracket-round-list{min-height:220px}
+  .bracket-round:not(:last-child) .bracket-match:after,.bracket-round:not(:first-child) .bracket-match:before{width:27px}
+  .bracket-editor{padding:13px}
+  .bracket-editor-head{align-items:flex-start;flex-direction:column}
+  .bracket-editor-grid{grid-template-columns:1fr}
+}
+
+.bracket-round:not(:last-child):after{content:"";position:absolute;z-index:0;right:-18px;top:24%;bottom:24%;border-right:2px solid rgba(255,218,76,.48);filter:drop-shadow(0 0 4px rgba(255,218,76,.28))}
+.bracket-round:not(:last-child) .bracket-match:after{width:18px;border-color:rgba(255,218,76,.65)}
+.bracket-round:not(:first-child) .bracket-match:before{width:18px;border-color:rgba(255,218,76,.65)}
