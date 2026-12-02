@@ -69,10 +69,10 @@ Workers & Pages → проект → Settings → Variables and Secrets. Для 
 
 ### 3. Первый деплой
 
-После пуша ветки Cloudflare соберёт проект и даст адрес вида:
+После пуша ветки Cloudflare соберёт проект и даст адрес:
 
 ```
-https://school-brawl-cup.<account-subdomain>.workers.dev
+https://school-brawl-cup.parxx-ak.workers.dev
 ```
 
 Проверять только чтением: главная, участники, турнир, вход в админку, открытие сетки. **Результаты матчей не вносить.**
