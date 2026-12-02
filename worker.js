@@ -1,5 +1,4 @@
 import { onRequest as config } from "./functions/api/config.js";
-import { onRequest as health } from "./functions/api/health.js";
 import { onRequest as status } from "./functions/api/status.js";
 import { onRequest as teams } from "./functions/api/teams.js";
 import { onRequest as register } from "./functions/api/register.js";
@@ -9,7 +8,6 @@ import { onRequest as tournamentAdmin } from "./functions/api/tournament-admin.j
 
 const API_ROUTES = new Map([
   ["/api/config", config],
-  ["/api/health", health],
   ["/api/status", status],
   ["/api/teams", teams],
   ["/api/register", register],
