@@ -52,7 +52,7 @@ Workers & Pages → Create → From Git repository → Connect GitHub → выб
 | Node version | 20 или 22 |
 | Preview builds | лучше выключить для первого деплоя |
 
-`wrangler.toml` уже содержит `main = "worker.js"`, `compatibility_flags = ["nodejs_compat"]` и `[assets] directory = "./dist" binding = "ASSETS"`.
+`wrangler.toml` уже содержит `main = "worker.js"`, `compatibility_flags = ["nodejs_compat"]`, `keep_vars = true` и `[assets] directory = "./dist" binding = "ASSETS"`. `keep_vars` нужен, чтобы деплой из Workers Builds не удалял переменные, добавленные в панели Cloudflare.
 
 ### 2. Добавить переменные окружения
 

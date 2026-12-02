@@ -5,6 +5,9 @@ name = "school-brawl-cup"
 main = "worker.js"
 compatibility_date = "2026-12-02"
 compatibility_flags = ["nodejs_compat"]
+# Keep runtime variables/secrets added in the Cloudflare dashboard when
+# `wrangler deploy` runs from Workers Builds.
+keep_vars = true
 
 [assets]
 directory = "./dist"
