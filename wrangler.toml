@@ -1,8 +1,11 @@
-# Cloudflare Pages configuration.
-# The build command and build output directory are set in the Pages dashboard:
-#   Build command: npm run build:cloudflare
-#   Build output:  dist
+# Cloudflare Workers configuration with static assets.
+# Build command (Workers Builds): npm run build:cloudflare
+# Deploy command: npx wrangler deploy
 name = "school-brawl-cup"
+main = "worker.js"
 compatibility_date = "2026-12-02"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = "./dist"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
