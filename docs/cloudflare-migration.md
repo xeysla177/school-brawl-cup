@@ -58,11 +58,13 @@ Workers & Pages → Create → From Git repository → Connect GitHub → выб
 
 Workers & Pages → проект → Settings → Variables and Secrets. Для **Production** отдельно:
 
+`SUPABASE_URL` и `SUPABASE_ANON_KEY` хранятся в `wrangler.toml` в секции `[vars]` — это публичные значения, они и так отдаются браузеру через `/api/config`.
+
+В панели Cloudflare остаются только секреты:
+
 | Переменная | Где взять | Секрет |
 |---|---|---|
-| `SUPABASE_URL` | Supabase → Project Settings → API | нет |
-| `SUPABASE_ANON_KEY` | там же, `anon public` | нет |
-| `SUPABASE_SERVICE_ROLE_KEY` | там же, `service_role` | **да** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API | **да** |
 | `ADMIN_EMAIL` | email организатора | нет |
 
 `SUPABASE_SERVICE_ROLE_KEY` нельзя добавлять в `wrangler.toml`, `[vars]`, репозиторий или `.dev.vars` в git.
