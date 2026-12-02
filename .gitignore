@@ -1,0 +1,11 @@
+﻿.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.netlify/
+.wrangler/
+.dev.vars
+*.log
+.DS_Store
+Thumbs.db

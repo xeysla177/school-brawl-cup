@@ -5,6 +5,14 @@
 [functions]
   node_bundler = "esbuild"
 
+# Keep the Netlify deployment working while the frontend uses /api/* (the
+# Cloudflare Pages path). Cloudflare ignores this file.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

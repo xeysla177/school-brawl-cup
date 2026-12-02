@@ -1,5 +1,7 @@
 (() => {
-  const API = "/.netlify/functions";
+  // Cloudflare Pages Functions live at /api/*. Netlify rewrites /api/* to its
+  // functions in netlify.toml, so the same frontend works on both hosts.
+  const API = "/api";
   const $ = (selector, root = document) => root.querySelector(selector);
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
