@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const registrationToggle = $("#registration-toggle");
   let accessToken = null;
   let allTeams = [];
+  let lastSnapshot = null;
 
   function emitAuth() {
     window.dispatchEvent(new CustomEvent("sbc:admin-auth", { detail: { token: accessToken } }));
@@ -40,6 +41,36 @@ document.addEventListener("DOMContentLoaded", () => {
   function showNotice(text, error = false) {
     notice.textContent = text;
     notice.classList.toggle("error", error);
+  }
+
+  function showSyncNotice(text, error = false) {
+    const target = $("#sync-notice");
+    if (!target) return;
+    target.textContent = text;
+    target.classList.toggle("error", error);
+  }
+
+  function renderOverview() {
+    const teams = lastSnapshot?.teams || [];
+    const matches = lastSnapshot?.matches || [];
+    const live = matches.find(match => match.status === "live");
+    const next = matches.find(match => match.status === "pending" && match.team1_id && match.team2_id);
+    const target = live || next;
+    const nameOf = id => teams.find(team => team.id === id)?.team_name || "—";
+    const state = lastSnapshot?.tournament?.status;
+
+    $("#overview-teams").textContent = String(allTeams.length);
+    $("#overview-public").textContent = String(allTeams.filter(team => team.status === "approved" && team.is_public).length);
+    $("#overview-status").textContent = ({ active: "ИДЁТ", completed: "ЗАВЕРШЁН" })[state] || "НЕТ ТУРНИРА";
+    $("#overview-tournament-name").textContent = lastSnapshot?.tournament?.name || "Турнир ещё не создан";
+    $("#overview-round").textContent = live ? "LIVE" : next ? "ОЖИДАЕТ" : matches.length ? "ФИНАЛ" : "—";
+    $("#overview-round-detail").textContent = target
+      ? `Раунд ${target.round_number} · матч ${target.match_number}`
+      : matches.length ? "Все матчи обработаны" : "Сетка не создана";
+    $("#overview-next").textContent = target ? `${nameOf(target.team1_id)} — ${nameOf(target.team2_id)}` : "—";
+    $("#overview-next-detail").textContent = target
+      ? live ? "Идёт матч прямо сейчас" : "Ближайший матч в сетке"
+      : "Ожидаем новые матчи";
   }
 
   function statusLabel(status) {
@@ -89,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const result = await adminCall({ action: "list" });
     allTeams = result.teams || [];
     renderTeams();
+    renderOverview();
   }
 
   async function refreshSettings() {
@@ -148,6 +180,27 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#logout-button").addEventListener("click", logout);
   $("#admin-search").addEventListener("input", renderTeams);
   $("#status-filter").addEventListener("change", renderTeams);
+
+  window.addEventListener("sbc:tournament-snapshot", event => {
+    lastSnapshot = event.detail || null;
+    renderOverview();
+  });
+
+  $("#sync-teams-button")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    showSyncNotice("Синхронизируем составы с активной сеткой…");
+    try {
+      const result = await adminCall({ action: "sync_all" });
+      showSyncNotice(result.total
+        ? `Обновлено команд в активной сетке: ${result.synced} из ${result.total}.`
+        : "Активная сетка не найдена — нечего синхронизировать.");
+    } catch (error) {
+      showSyncNotice(error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   registrationToggle.addEventListener("change", async () => {
     const desired = registrationToggle.checked;

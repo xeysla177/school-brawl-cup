@@ -1,38 +1,18 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { API, $, escapeHTML } = window.SBC;
+  const { API, $, escapeHTML, MAPS, mapLabel, attachBracket, redrawBrackets } = window.SBC;
   const section = $("#tournament-admin");
   if (!section) return;
 
   const notice = $("#tournament-admin-notice");
   const setup = $("#tournament-create-form");
   const activePanel = $("#tournament-active-admin");
+  const bracketRoot = $("#tournament-admin-bracket");
   const matchesRoot = $("#tournament-admin-matches");
+  const finishDialog = $("#finish-dialog");
+  const finishInput = $("#finish-confirm-input");
+  const finishConfirm = $("#finish-confirm");
   let token = null;
   let snapshot = null;
-
-  // Ranked Season 51 map pool, current as of 28 November 2026.
-  const MAPS = {
-    "Захват кристаллов": ["Double Swoosh", "Gem Fort", "Hard Rock Mine", "Undermine"],
-    "Ограбление": ["Bridge Too Far", "Hot Potato", "Kaboom Canyon", "Safe Zone"],
-    "Награда за поимку": ["Dry Season", "Hideout", "Layer Cake", "Shooting Star"],
-    "Броулбол": ["Center Stage", "Pinball Dreams", "Sneaky Fields", "Triple Dribble"],
-    "Горячая зона": ["Dueling Beetles", "Open Business", "Parallel Plays", "Ring of Fire"],
-    "Нокаут": ["Belle's Rock", "Flaring Phoenix", "New Horizons", "Out in the Open"]
-  };
-  const MAP_LABELS = {
-    "Double Swoosh": "Двойной рывок", "Gem Fort": "Крепость самоцветов",
-    "Hard Rock Mine": "Шахта", "Undermine": "Подземные махинации",
-    "Bridge Too Far": "Слишком далеко", "Hot Potato": "Горячая картошка",
-    "Kaboom Canyon": "Взрывной каньон", "Safe Zone": "Безопасная зона",
-    "Dry Season": "Засушливый сезон", "Hideout": "Убежище",
-    "Layer Cake": "Слоёный пирог", "Shooting Star": "Падающая звезда",
-    "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
-    "Sneaky Fields": "Хитрые поля", "Triple Dribble": "Тройной финт",
-    "Dueling Beetles": "Битва жуков", "Open Business": "Открытый бизнес",
-    "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
-    "Belle's Rock": "Скала Белль", "Flaring Phoenix": "Пылающий феникс",
-    "New Horizons": "Новые горизонты", "Out in the Open": "На открытом пространстве"
-  };
 
   const MODES = Object.keys(MAPS);
 
@@ -49,6 +29,28 @@ document.addEventListener("DOMContentLoaded", () => {
   function message(text, error = false) {
     notice.textContent = text;
     notice.classList.toggle("error", error);
+  }
+
+  function settingsMessage(text, error = false) {
+    const target = $("#sync-notice");
+    if (!target) return;
+    target.textContent = text;
+    target.classList.toggle("error", error);
+  }
+
+  function openFinishDialog() {
+    if (!finishDialog) return;
+    finishDialog.classList.remove("hidden");
+    finishInput.value = "";
+    finishConfirm.disabled = true;
+    finishInput.focus();
+  }
+
+  function closeFinishDialog() {
+    if (!finishDialog) return;
+    finishDialog.classList.add("hidden");
+    finishInput.value = "";
+    finishConfirm.disabled = true;
   }
 
   async function call(body) {
@@ -81,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
     const mapList = MAPS[match.mode] || [];
     const mapOptions = `<option value="">Выбрать карту</option>` + mapList.map(map =>
-      `<option value="${escapeHTML(map)}" ${match.map === map ? "selected" : ""}>${escapeHTML(MAP_LABELS[map] || map)}</option>`
+      `<option value="${escapeHTML(map)}" ${match.map === map ? "selected" : ""}>${escapeHTML(mapLabel(map))}</option>`
     ).join("");
     const winnerOptions = [
       first ? `<option value="${first.id}" ${match.winner_team_id === first.id ? "selected" : ""}>${escapeHTML(first.team_name)}</option>` : "",
@@ -97,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : `Раунд ${match.round_number} · Матч ${match.match_number}`;
 
     return `<article class="t-admin-match" data-match="${match.id}">
-      <div class="t-admin-match-head"><b>${matchTitle}</b><span>${status}</span></div>
+      <div class="t-admin-match-head"><b>${matchTitle}</b><span class="admin-match-state status-${escapeHTML(match.status)}">${status}</span></div>
       <div class="t-admin-versus">
         <span>${escapeHTML(first?.team_name || "Ожидает")}</span><i>VS</i>
         <span>${escapeHTML(second?.team_name || "Ожидает")}</span>
@@ -164,6 +166,8 @@ document.addEventListener("DOMContentLoaded", () => {
           .map(match => renderMatch(match, teams)).join("")}
       </section>`
     ).join("");
+    attachBracket(bracketRoot, snapshot, { admin: true });
+    window.dispatchEvent(new CustomEvent("sbc:tournament-snapshot", { detail: snapshot }));
   }
 
   async function refresh() {
@@ -182,7 +186,14 @@ document.addEventListener("DOMContentLoaded", () => {
       snapshot = null;
       setup.classList.remove("hidden");
       activePanel.classList.add("hidden");
+      bracketRoot.innerHTML = "";
+      matchesRoot.innerHTML = "";
+      window.dispatchEvent(new CustomEvent("sbc:tournament-snapshot", { detail: null }));
     }
+  });
+
+  window.addEventListener("sbc:admin-tab", event => {
+    if (event.detail?.tab === "bracket" || event.detail?.tab === "archive") redrawBrackets();
   });
 
   setup.addEventListener("submit", async event => {
@@ -236,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const maps = MAPS[event.target.value] || [];
     card.querySelector(".t-match-map").innerHTML =
       `<option value="">Выбрать карту</option>` +
-      maps.map(map => `<option value="${escapeHTML(map)}">${escapeHTML(MAP_LABELS[map] || map)}</option>`).join("");
+      maps.map(map => `<option value="${escapeHTML(map)}">${escapeHTML(mapLabel(map))}</option>`).join("");
   });
 
   matchesRoot.addEventListener("click", async event => {
@@ -265,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const map = maps[Math.floor(Math.random() * maps.length)];
         card.querySelector(".t-match-mode").value = mode;
         card.querySelector(".t-match-map").innerHTML = maps.map(item =>
-          `<option value="${escapeHTML(item)}" ${item === map ? "selected" : ""}>${escapeHTML(MAP_LABELS[item] || item)}</option>`
+          `<option value="${escapeHTML(item)}" ${item === map ? "selected" : ""}>${escapeHTML(mapLabel(item))}</option>`
         ).join("");
         await call({ action: "set_match", match_id: matchId, mode, map, selection_method: "random" });
         message("Случайные режим и карта назначены.");
@@ -294,20 +305,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  $("#tournament-finish-button").addEventListener("click", async () => {
-    if (!window.confirm(
-      "Завершить турнир? Сетка и составы попадут в историю, опубликованные команды будут скрыты из активного списка. Заявки не удаляются."
-    )) return;
-    const button = $("#tournament-finish-button");
-    button.disabled = true;
+  $("#tournament-finish-button").addEventListener("click", openFinishDialog);
+
+  if (finishInput) {
+    finishInput.addEventListener("input", () => {
+      finishConfirm.disabled = finishInput.value.trim().toUpperCase() !== "ЗАВЕРШИТЬ";
+    });
+    finishInput.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeFinishDialog();
+    });
+  }
+  $("#finish-cancel")?.addEventListener("click", closeFinishDialog);
+  finishDialog?.addEventListener("click", event => {
+    if (event.target === finishDialog) closeFinishDialog();
+  });
+  finishConfirm?.addEventListener("click", async () => {
+    if (finishConfirm.disabled || !token) return;
+    finishConfirm.disabled = true;
     try {
       await call({ action: "finish" });
+      closeFinishDialog();
+      settingsMessage("Турнир завершён и сохранён в архиве.");
       message("Турнир завершён и сохранён в истории.");
       await refresh();
     } catch (error) {
+      settingsMessage(error.message, true);
       message(error.message, true);
     } finally {
-      button.disabled = false;
+      finishConfirm.disabled = false;
     }
   });
 });

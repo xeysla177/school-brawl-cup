@@ -8,6 +8,7 @@ const STATIC_FILES = [
   "teams.html",
   "register.html",
   "tournament.html",
+  "how-it-works.html",
   "admin.html",
   "_headers"
 ];

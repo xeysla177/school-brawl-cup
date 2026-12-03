@@ -1,0 +1,65 @@
+/* SCHOOL BRAWL CUP 2.1 — organizer dashboard */
+.admin-page .page-heading h1{font-size:clamp(38px,5.5vw,62px)}
+.admin-tabs{display:flex;gap:6px;margin:0 0 18px;padding:6px;border:1px solid rgba(255,212,71,.14);border-radius:15px;background:linear-gradient(120deg,rgba(255,255,255,.035),rgba(255,255,255,.01));overflow-x:auto;scrollbar-width:thin}
+.admin-tab{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 15px;border-radius:10px;font-size:10px;font-weight:900;letter-spacing:.3px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s}
+.admin-tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+.admin-tab.active{background:linear-gradient(110deg,var(--yellow),#ffb347);border-color:rgba(255,255,255,.25);color:#171522;box-shadow:0 8px 22px rgba(255,174,58,.18)}
+.admin-panels{position:relative}
+.admin-panel{padding:24px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,rgba(28,29,52,.72),rgba(17,18,32,.86));box-shadow:0 18px 45px rgba(0,0,0,.14)}
+.admin-panel>.tournament-admin-section{margin-top:0;padding-top:0;border-top:0}
+.admin-panel .empty-state{color:var(--muted)}
+
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.overview-card{min-width:0;padding:17px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));display:grid;gap:5px;align-content:center}
+.overview-card-wide{grid-column:span 3;border-color:rgba(255,212,71,.24);background:radial-gradient(circle at 90% 0,rgba(255,138,54,.15),transparent 45%),linear-gradient(120deg,rgba(255,212,71,.1),rgba(255,255,255,.02))}
+.overview-card>span{font-size:8px;letter-spacing:1.4px;font-weight:900;color:var(--muted)}
+.overview-card>b{font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.overview-card-wide>b{font-size:27px;color:var(--yellow)}
+.overview-card>small{font-size:9px;color:var(--muted)}
+.overview-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.admin-action{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.overview-actions .admin-action{min-height:42px;padding:10px 14px}
+.admin-match-state.status-live{color:var(--yellow)}
+.admin-match-state.status-completed{color:var(--green)}
+
+.admin-list-heading{margin-bottom:16px}
+.admin-notice{margin-top:14px;min-height:13px}
+.settings-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0;padding-top:16px;border-top:1px solid var(--line)}
+#sync-notice,.admin-notice{font-size:9px;color:var(--green)}
+#sync-notice.error,.admin-notice.error{color:var(--red)}
+.danger-zone{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px;border:1px solid rgba(255,119,127,.24);border-radius:14px;background:linear-gradient(120deg,rgba(255,119,127,.09),rgba(255,255,255,.015))}
+.danger-zone h3{font-size:15px;margin:6px 0 3px}.danger-zone p{font-size:9px;color:var(--muted);margin:0}
+
+.finish-dialog{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(6,6,14,.78);backdrop-filter:blur(6px)}
+.finish-dialog-card{width:min(430px,100%);padding:26px;border:1px solid rgba(255,119,127,.3);border-radius:18px;background:linear-gradient(150deg,#282037,#161624);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.finish-dialog-card h3{font-size:23px;margin:8px 0}.finish-dialog-card p{font-size:10px;color:var(--muted);line-height:1.7;margin:0 0 18px}
+.finish-dialog-card label{display:block;font-size:9px;color:#dcd7ec;margin-bottom:7px}
+.finish-dialog-card input{width:100%;height:43px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#11111e;color:#fff;font-size:11px}
+.finish-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.finish-dialog-actions .admin-action{min-height:38px;padding:9px 13px}
+
+.archive-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.archive-card{display:grid;gap:12px;padding:18px;border:1px solid rgba(255,212,71,.16);border-radius:13px;background:linear-gradient(145deg,rgba(255,212,71,.06),rgba(255,255,255,.015));min-width:0}
+.archive-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.archive-card-head h4{font-size:15px;margin:6px 0 0;overflow-wrap:anywhere}
+.archive-card-head small{font-size:8px;color:var(--muted);white-space:nowrap}
+.archive-facts{display:flex;flex-wrap:wrap;gap:7px}
+.archive-facts span{font-size:9px;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.archive-facts b{color:var(--yellow)}
+.archive-medals{display:flex;flex-wrap:wrap;gap:6px}
+.archive-medals span{font-size:9px;color:#e8e4f5;background:rgba(155,112,255,.12);border-radius:6px;padding:5px 8px}
+.archive-card>.admin-action{justify-self:start}
+
+@media(max-width:900px){
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-card-wide{grid-column:span 2}
+  .archive-list{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .admin-panel{padding:15px}
+  .overview-grid{grid-template-columns:1fr}
+  .overview-card-wide{grid-column:auto}
+  .overview-actions .admin-action{width:100%}
+  .danger-zone{align-items:flex-start;flex-direction:column}
+  .archive-card-head{flex-direction:column}
+}

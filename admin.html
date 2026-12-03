@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/tournament.css">
-<script src="js/common.js" defer></script><script src="js/admin.js" defer></script><script src="js/tournament-admin.js" defer></script>
+<link rel="stylesheet" href="css/bracket.css"><link rel="stylesheet" href="css/admin.css">
+<script src="js/common.js" defer></script><script src="js/bracket.js" defer></script>
+<script src="js/admin-tabs.js" defer></script><script src="js/admin.js" defer></script>
+<script src="js/tournament-admin.js" defer></script><script src="js/admin-archive.js" defer></script>
 </head>
 <body><div class="site-shell admin-shell">
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">S<span>B</span></span><span class="brand-name">SCHOOL <b>BRAWL CUP</b></span></a><a class="admin-back" href="index.html">← На сайт</a></header>
@@ -28,34 +31,77 @@
   </section>
   <section class="dashboard hidden" id="dashboard">
     <div class="dashboard-toolbar"><div><div class="eyebrow">CONTROL ROOM</div><h2>УПРАВЛЕНИЕ <span>ТУРНИРОМ</span></h2></div><button class="button button-ghost button-small" id="logout-button" type="button">Выйти ↗</button></div>
-    <div class="dashboard-stats">
-      <div class="dash-stat"><span>ВСЕ ЗАЯВКИ</span><b id="dash-total">0</b></div>
-      <div class="dash-stat"><span>НА ПРОВЕРКЕ</span><b id="dash-pending">0</b></div>
-      <div class="dash-stat"><span>ПОДТВЕРЖДЕНО</span><b id="dash-approved">0</b></div>
-      <div class="dash-stat"><span>ОПУБЛИКОВАНО</span><b id="dash-public">0</b></div>
-    </div>
-    <div class="admin-settings-card"><div><div class="eyebrow">НАСТРОЙКИ ТУРНИРА</div><h3>Регистрация команд</h3><p id="registration-setting-copy">Загрузка настроек…</p></div><label class="switch-label"><input type="checkbox" id="registration-toggle"><span class="switch"></span><b id="registration-toggle-label">Открыта</b></label></div>
-    <div class="admin-list-heading"><div><div class="eyebrow">ROSTER MANAGEMENT</div><h3>ЗАЯВКИ <span>КОМАНД</span></h3></div><div class="admin-filters"><input id="admin-search" type="search" placeholder="Поиск команды…" aria-label="Поиск команды"><select id="status-filter" aria-label="Фильтр по статусу"><option value="all">Все статусы</option><option value="pending">На проверке</option><option value="approved">Подтверждена</option><option value="rejected">Отклонена</option></select></div></div>
-    <div class="admin-team-list" id="admin-team-list"><div class="empty-state">Загружаем заявки…</div></div>
-    <div class="admin-notice" id="admin-notice" role="status" aria-live="polite"></div>
 
-    <section class="tournament-admin-section" id="tournament-admin">
-      <div class="eyebrow">BRACKET CONTROL</div><h3>УПРАВЛЕНИЕ <span>ТУРНИРОМ</span></h3>
-      <form class="tournament-create-card" id="tournament-create-form">
-        <h4>Создать новый турнир</h4>
-        <div class="tournament-form-grid">
-          <label>Название турнира<input id="tournament-new-name" maxlength="80" value="SCHOOL BRAWL CUP"></label>
-          <label>Место проведения<input id="tournament-new-venue" maxlength="200" placeholder="Адрес или название места"></label>
-          <label>Дата и время<input id="tournament-new-start" type="datetime-local"></label>
-          <label class="tournament-wide-field">Дополнительная информация<textarea id="tournament-new-details" maxlength="1000" rows="3" placeholder="Например: время сбора, правила, что взять с собой"></textarea></label>
+    <nav class="admin-tabs" role="tablist" aria-label="Разделы панели организатора">
+      <button class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="admin-panel-overview" data-admin-tab="overview">Обзор</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-teams" data-admin-tab="teams">Команды</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-bracket" data-admin-tab="bracket">Сетка</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-matches" data-admin-tab="matches">Матчи</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-settings" data-admin-tab="settings">Настройки</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel-archive" data-admin-tab="archive">Архив</button>
+    </nav>
+
+    <div class="admin-panels">
+      <section class="admin-panel" id="admin-panel-overview" role="tabpanel">
+        <div class="overview-grid">
+          <article class="overview-card overview-card-wide"><span>СТАТУС ТУРНИРА</span><b id="overview-status">ЗАГРУЗКА</b><small id="overview-tournament-name">—</small></article>
+          <article class="overview-card"><span>КОМАНД В ЗАЯВКАХ</span><b id="overview-teams">—</b><small>всего заявок</small></article>
+          <article class="overview-card"><span>ТЕКУЩИЙ РАУНД</span><b id="overview-round">—</b><small id="overview-round-detail">—</small></article>
+          <article class="overview-card"><span>СЛЕДУЮЩИЙ МАТЧ</span><b id="overview-next">—</b><small id="overview-next-detail">—</small></article>
+          <article class="overview-card"><span>ОПУБЛИКОВАНО</span><b id="overview-public">—</b><small>команд на сайте</small></article>
         </div>
-        <button class="button button-primary" type="submit">Создать турнир и сетку ↗</button>
-        <p class="form-message">Сетка создаётся из опубликованных команд. Соперники распределяются случайно. Нужно минимум две команды.</p>
-      </form>
+        <div class="overview-actions">
+          <button class="admin-action" type="button" data-goto="teams">Управлять командами →</button>
+          <button class="admin-action" type="button" data-goto="bracket">Открыть сетку →</button>
+          <button class="admin-action" type="button" data-goto="matches">Записать результат →</button>
+          <button class="admin-action" type="button" data-goto="settings">Настройки турнира →</button>
+        </div>
+        <div class="dashboard-stats hidden" aria-hidden="true">
+          <div class="dash-stat"><span>ВСЕ ЗАЯВКИ</span><b id="dash-total">0</b></div>
+          <div class="dash-stat"><span>НА ПРОВЕРКЕ</span><b id="dash-pending">0</b></div>
+          <div class="dash-stat"><span>ПОДТВЕРЖДЕНО</span><b id="dash-approved">0</b></div>
+          <div class="dash-stat"><span>ОПУБЛИКОВАНО</span><b id="dash-public">0</b></div>
+        </div>
+      </section>
 
-      <div class="hidden" id="tournament-active-admin">
-        <div class="tournament-current-head"><div><h4 id="tournament-current-name">Активный турнир</h4><p id="tournament-current-info"></p></div><button class="admin-action delete" id="tournament-finish-button" type="button">Завершить турнир</button></div>
+      <section class="admin-panel hidden" id="admin-panel-teams" role="tabpanel">
+        <div class="admin-list-heading"><div><div class="eyebrow">ROSTER MANAGEMENT</div><h3>ЗАЯВКИ <span>КОМАНД</span></h3></div><div class="admin-filters"><input id="admin-search" type="search" placeholder="Поиск команды…" aria-label="Поиск команды"><select id="status-filter" aria-label="Фильтр по статусу"><option value="all">Все статусы</option><option value="pending">На проверке</option><option value="approved">Подтверждена</option><option value="rejected">Отклонена</option></select></div></div>
+        <div class="admin-team-list" id="admin-team-list"><div class="empty-state">Загружаем заявки…</div></div>
+        <div class="admin-notice" id="admin-notice" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="admin-panel hidden" id="admin-panel-bracket" role="tabpanel">
+        <section class="tournament-admin-section" id="tournament-admin">
+          <div class="eyebrow">BRACKET CONTROL</div><h3>УПРАВЛЕНИЕ <span>ТУРНИРОМ</span></h3>
+          <form class="tournament-create-card" id="tournament-create-form">
+            <h4>Создать новый турнир</h4>
+            <div class="tournament-form-grid">
+              <label>Название турнира<input id="tournament-new-name" maxlength="80" value="SCHOOL BRAWL CUP"></label>
+              <label>Место проведения<input id="tournament-new-venue" maxlength="200" placeholder="Адрес или название места"></label>
+              <label>Дата и время<input id="tournament-new-start" type="datetime-local"></label>
+              <label class="tournament-wide-field">Дополнительная информация<textarea id="tournament-new-details" maxlength="1000" rows="3" placeholder="Например: время сбора, правила, что взять с собой"></textarea></label>
+            </div>
+            <button class="button button-primary" type="submit">Создать турнир и сетку ↗</button>
+            <p class="form-message">Сетка создаётся из опубликованных команд. Соперники распределяются случайно. Нужно минимум две команды.</p>
+          </form>
+          <div class="hidden" id="tournament-active-admin">
+            <div class="tournament-current-head"><div><h4 id="tournament-current-name">Активный турнир</h4><p id="tournament-current-info"></p></div></div>
+            <div id="tournament-admin-editor"></div>
+            <div id="tournament-admin-bracket"></div>
+          </div>
+          <div id="tournament-admin-notice" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="admin-panel hidden" id="admin-panel-matches" role="tabpanel">
+        <div class="admin-list-heading"><div><div class="eyebrow">LIVE CONTROL</div><h3>МАТЧИ <span>И РЕЗУЛЬТАТЫ</span></h3></div></div>
+        <div id="tournament-admin-matches" class="tournament-admin-matches"></div>
+      </section>
+
+      <section class="admin-panel hidden" id="admin-panel-settings" role="tabpanel">
+        <div class="admin-settings-card"><div><div class="eyebrow">НАСТРОЙКИ ТУРНИРА</div><h3>Регистрация команд</h3><p id="registration-setting-copy">Загрузка настроек…</p></div><label class="switch-label"><input type="checkbox" id="registration-toggle"><span class="switch"></span><b id="registration-toggle-label">Открыта</b></label></div>
         <form class="tournament-info-card" id="tournament-info-form">
+          <div class="eyebrow">ИНФОРМАЦИЯ О ТУРНИРЕ</div>
           <div class="tournament-form-grid">
             <label>Название<input id="tournament-edit-name" maxlength="80"></label>
             <label>Место проведения<input id="tournament-edit-venue" maxlength="200"></label>
@@ -64,10 +110,31 @@
           </div>
           <button class="admin-action" type="submit">Сохранить место, время и информацию</button>
         </form>
-        <div id="tournament-admin-matches" class="tournament-admin-matches"></div>
+        <div class="settings-actions">
+          <button class="admin-action" id="sync-teams-button" type="button">Синхронизировать команды с сеткой</button>
+          <span id="sync-notice" role="status" aria-live="polite"></span>
+        </div>
+        <section class="danger-zone">
+          <div><div class="eyebrow">DANGER ZONE</div><h3>Завершить турнир</h3><p>Сетка и составы попадут в архив. Действие нельзя отменить.</p></div>
+          <button class="admin-action delete" id="tournament-finish-button" type="button">Завершить турнир</button>
+        </section>
+      </section>
+
+      <section class="admin-panel hidden" id="admin-panel-archive" role="tabpanel">
+        <div class="admin-list-heading"><div><div class="eyebrow">HALL OF FAME</div><h3>АРХИВ <span>ТУРНИРОВ</span></h3></div></div>
+        <div id="admin-archive-list"><div class="empty-state">Загружаем архив…</div></div>
+      </section>
+    </div>
+
+    <div class="finish-dialog hidden" id="finish-dialog" role="dialog" aria-modal="true" aria-labelledby="finish-dialog-title">
+      <div class="finish-dialog-card">
+        <div class="eyebrow">FINAL CONFIRMATION</div><h3 id="finish-dialog-title">Завершить турнир?</h3>
+        <p>Чемпион и призёры попадут в архив. Опубликованные команды будут скрыты из активного списка. Заявки не удаляются.</p>
+        <label for="finish-confirm-input">Введите <b>ЗАВЕРШИТЬ</b> для подтверждения</label>
+        <input id="finish-confirm-input" type="text" autocomplete="off" placeholder="ЗАВЕРШИТЬ">
+        <div class="finish-dialog-actions"><button class="admin-action" id="finish-cancel" type="button">Отмена</button><button class="admin-action delete" id="finish-confirm" type="button" disabled>Завершить</button></div>
       </div>
-      <div id="tournament-admin-notice" role="status" aria-live="polite"></div>
-    </section>
+    </div>
   </section>
 </main>
 <footer class="footer section-wrap"><a class="brand footer-brand" href="index.html"><span class="brand-mark">S<span>B</span></span><span class="brand-name">SCHOOL <b>BRAWL CUP</b></span></a><span>Закрытая панель организатора</span><a href="index.html">На главную ↗</a></footer>

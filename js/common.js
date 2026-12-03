@@ -5,6 +5,30 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
+  const MAP_LABELS = {
+    "Double Swoosh": "Двойной рывок", "Gem Fort": "Крепость самоцветов",
+    "Hard Rock Mine": "Шахта", "Undermine": "Подземные махинации",
+    "Bridge Too Far": "Слишком далеко", "Hot Potato": "Горячая картошка",
+    "Kaboom Canyon": "Взрывной каньон", "Safe Zone": "Безопасная зона",
+    "Dry Season": "Засушливый сезон", "Hideout": "Убежище",
+    "Layer Cake": "Слоёный пирог", "Shooting Star": "Падающая звезда",
+    "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
+    "Sneaky Fields": "Хитрые поля", "Triple Dribble": "Тройной финт",
+    "Dueling Beetles": "Битва жуков", "Open Business": "Открытый бизнес",
+    "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
+    "Belle's Rock": "Скала Белль", "Flaring Phoenix": "Пылающий феникс",
+    "New Horizons": "Новые горизонты", "Out in the Open": "На открытом пространстве"
+  };
+  const MAPS = {
+    "Захват кристаллов": ["Double Swoosh", "Gem Fort", "Hard Rock Mine", "Undermine"],
+    "Ограбление": ["Bridge Too Far", "Hot Potato", "Kaboom Canyon", "Safe Zone"],
+    "Награда за поимку": ["Dry Season", "Hideout", "Layer Cake", "Shooting Star"],
+    "Броулбол": ["Center Stage", "Pinball Dreams", "Sneaky Fields", "Triple Dribble"],
+    "Горячая зона": ["Dueling Beetles", "Open Business", "Parallel Plays", "Ring of Fire"],
+    "Нокаут": ["Belle's Rock", "Flaring Phoenix", "New Horizons", "Out in the Open"]
+  };
+  const mapLabel = (map) => MAP_LABELS[map] || map || "";
+
   async function request(path, options = {}) {
     let response;
     try {
@@ -65,6 +89,6 @@
     if (year) year.textContent = String(new Date().getFullYear());
   }
 
-  window.SBC = { API, $, escapeHTML, request, setMessage, rosterEntries, teamCard };
+  window.SBC = { API, $, escapeHTML, MAP_LABELS, MAPS, mapLabel, request, setMessage, rosterEntries, teamCard };
   document.addEventListener("DOMContentLoaded", () => { initMenu(); initYear(); });
 })();
