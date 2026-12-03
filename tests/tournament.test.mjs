@@ -43,6 +43,24 @@ test("Ranked catalog contains six modes and 24 maps with Russian labels", () => 
   assert.equal(new Set(Object.values(MAP_LABELS)).size, 24);
 });
 
+test("map labels match the in-game Russian localisation", () => {
+  const official = {
+    "Double Swoosh": "Вжух-вжух", "Gem Fort": "Кристальный форт",
+    "Hard Rock Mine": "Роковая шахта", "Undermine": "Подрыв",
+    "Bridge Too Far": "Взятие моста", "Hot Potato": "Горячая кукуруза",
+    "Kaboom Canyon": "Пороховой каньон", "Safe Zone": "Надёжное укрытие",
+    "Dry Season": "Засуха", "Hideout": "Укрытие",
+    "Layer Cake": "Кремовый торт", "Shooting Star": "Падающая звезда",
+    "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
+    "Sneaky Fields": "Зловредные поля", "Triple Dribble": "Трипл-дриблинг",
+    "Dueling Beetles": "Муравьиные бега", "Open Business": "Открыто!",
+    "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
+    "Belle's Rock": "Живописный утёс", "Flaring Phoenix": "Пылающий феникс",
+    "New Horizons": "Новые горизонты", "Out in the Open": "В чистом поле"
+  };
+  assert.deepEqual({ ...MAP_LABELS }, official);
+});
+
 for (const count of [2, 3, 5, 6, 7, 8, 9, 13, 16]) {
   test(`bracket correctly places ${count} teams`, () => {
     const entries = teams(count);

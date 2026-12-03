@@ -6,18 +6,18 @@
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
   const MAP_LABELS = {
-    "Double Swoosh": "Двойной рывок", "Gem Fort": "Крепость самоцветов",
-    "Hard Rock Mine": "Шахта", "Undermine": "Подземные махинации",
-    "Bridge Too Far": "Слишком далеко", "Hot Potato": "Горячая картошка",
-    "Kaboom Canyon": "Взрывной каньон", "Safe Zone": "Безопасная зона",
-    "Dry Season": "Засушливый сезон", "Hideout": "Убежище",
-    "Layer Cake": "Слоёный пирог", "Shooting Star": "Падающая звезда",
+    "Double Swoosh": "Вжух-вжух", "Gem Fort": "Кристальный форт",
+    "Hard Rock Mine": "Роковая шахта", "Undermine": "Подрыв",
+    "Bridge Too Far": "Взятие моста", "Hot Potato": "Горячая кукуруза",
+    "Kaboom Canyon": "Пороховой каньон", "Safe Zone": "Надёжное укрытие",
+    "Dry Season": "Засуха", "Hideout": "Укрытие",
+    "Layer Cake": "Кремовый торт", "Shooting Star": "Падающая звезда",
     "Center Stage": "В центре внимания", "Pinball Dreams": "Пинбол",
-    "Sneaky Fields": "Хитрые поля", "Triple Dribble": "Тройной финт",
-    "Dueling Beetles": "Битва жуков", "Open Business": "Открытый бизнес",
+    "Sneaky Fields": "Зловредные поля", "Triple Dribble": "Трипл-дриблинг",
+    "Dueling Beetles": "Муравьиные бега", "Open Business": "Открыто!",
     "Parallel Plays": "Параллельная игра", "Ring of Fire": "Огненное кольцо",
-    "Belle's Rock": "Скала Белль", "Flaring Phoenix": "Пылающий феникс",
-    "New Horizons": "Новые горизонты", "Out in the Open": "На открытом пространстве"
+    "Belle's Rock": "Живописный утёс", "Flaring Phoenix": "Пылающий феникс",
+    "New Horizons": "Новые горизонты", "Out in the Open": "В чистом поле"
   };
   const MAPS = {
     "Захват кристаллов": ["Double Swoosh", "Gem Fort", "Hard Rock Mine", "Undermine"],
