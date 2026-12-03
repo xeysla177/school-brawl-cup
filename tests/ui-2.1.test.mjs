@@ -88,6 +88,13 @@ test("admin dashboard exposes six tabs and the shared bracket scripts", () => {
   assert.match(html, /css\/admin\.css/);
 });
 
+test("header switches to the mobile menu before navigation labels wrap", () => {
+  const css = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.main-nav a\{white-space:nowrap/);
+  assert.match(css, /@media\(max-width:880px\)\{[\s\S]*?\.menu-toggle\{display:flex/);
+  assert.match(css, /@media\(max-width:880px\)\{[\s\S]*?\.main-nav\{display:none/);
+});
+
 test("public tournament page and build include the 2.1 assets", () => {
   const tournamentPage = readFileSync(new URL("../tournament.html", import.meta.url), "utf8");
   const buildScript = readFileSync(new URL("../scripts/build-cloudflare.mjs", import.meta.url), "utf8");
