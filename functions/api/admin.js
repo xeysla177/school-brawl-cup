@@ -2,6 +2,7 @@
   json, methodNotAllowed, getEnv, readJson, verifyAdmin,
   supabaseRequest, cleanText, adminError
 } from "../../shared/lib.js";
+import { buildSnapshotPatch } from "../../shared/tournament.js";
 
 const EDITABLE_TEXT = {
   team_name: 32,
@@ -10,6 +11,66 @@ const EDITABLE_TEXT = {
   player3_nick: 24, player3_class: 12,
   reserve_nick: 24, reserve_class: 12
 };
+
+const TEAM_COLUMNS = "team_name,captain_nick,captain_class,player2_nick,player2_class,player3_nick,player3_class,reserve_nick,reserve_class";
+
+async function activeTournamentId(env) {
+  const rows = await supabaseRequest(
+    "tournaments?select=id&status=eq.active&order=created_at.desc&limit=1",
+    { env }
+  );
+  return rows?.[0]?.id || null;
+}
+
+async function activeSnapshotEntry(teamId, env) {
+  const tournamentId = await activeTournamentId(env);
+  if (!tournamentId) return null;
+  const rows = await supabaseRequest(
+    `tournament_teams?select=id&tournament_id=eq.${encodeURIComponent(tournamentId)}&source_team_id=eq.${encodeURIComponent(teamId)}&limit=1`,
+    { env }
+  );
+  return rows?.[0] ? { id: rows[0].id, tournamentId } : null;
+}
+
+async function syncTeamSnapshot(team, env, write = true) {
+  const entry = await activeSnapshotEntry(team.id, env);
+  if (!entry) return { synced: false, inActiveBracket: false };
+  if (write) {
+    await supabaseRequest(`tournament_teams?id=eq.${encodeURIComponent(entry.id)}`, {
+      method: "PATCH",
+      body: buildSnapshotPatch(team),
+      prefer: "return=minimal",
+      env
+    });
+  }
+  return { synced: write, inActiveBracket: true };
+}
+
+async function syncAllSnapshots(env) {
+  const tournamentId = await activeTournamentId(env);
+  if (!tournamentId) return { synced: 0, total: 0 };
+  const entries = await supabaseRequest(
+    `tournament_teams?select=id,source_team_id&tournament_id=eq.${encodeURIComponent(tournamentId)}&source_team_id=not.is.null`,
+    { env }
+  ) || [];
+  let synced = 0;
+  for (const entry of entries) {
+    const rows = await supabaseRequest(
+      `teams?select=${TEAM_COLUMNS}&id=eq.${encodeURIComponent(entry.source_team_id)}&limit=1`,
+      { env }
+    );
+    const team = rows?.[0];
+    if (!team) continue;
+    await supabaseRequest(`tournament_teams?id=eq.${encodeURIComponent(entry.id)}`, {
+      method: "PATCH",
+      body: buildSnapshotPatch(team),
+      prefer: "return=minimal",
+      env
+    });
+    synced += 1;
+  }
+  return { synced, total: entries.length };
+}
 
 export async function onRequest({ request, env: runtimeEnv }) {
   if (request.method !== "POST") return methodNotAllowed("POST");
@@ -37,6 +98,11 @@ export async function onRequest({ request, env: runtimeEnv }) {
         prefer: "return=minimal", env
       });
       return json(200, { ok: true });
+    }
+
+    if (body.action === "sync_all") {
+      const result = await syncAllSnapshots(env);
+      return json(200, { ok: true, ...result });
     }
 
     if (body.action === "update") {
@@ -76,10 +142,16 @@ export async function onRequest({ request, env: runtimeEnv }) {
       if (patch.is_public === true && effectiveStatus !== "approved") {
         return json(400, { error: "Сначала подтвердите заявку, затем публикуйте её." });
       }
+      const textChanged = Object.keys(EDITABLE_TEXT).some((key) => Object.hasOwn(patch, key));
       await supabaseRequest(`teams?id=eq.${encodeURIComponent(id)}`, {
         method: "PATCH", body: patch, prefer: "return=minimal", env
       });
-      return json(200, { ok: true });
+      const sync = await syncTeamSnapshot({ ...merged, id }, env, textChanged);
+      return json(200, {
+        ok: true,
+        synced: sync.synced,
+        in_active_bracket: sync.inActiveBracket
+      });
     }
 
     if (body.action === "delete") {

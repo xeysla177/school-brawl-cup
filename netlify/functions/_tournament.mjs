@@ -37,6 +37,24 @@ export const RANKED_MAPS = Object.freeze({
   "Нокаут": ["Belle's Rock", "Flaring Phoenix", "New Horizons", "Out in the Open"]
 });
 
+export function buildRoster(team = {}) {
+  return [
+    { role: "Капитан", nick: String(team.captain_nick ?? "").trim(), klass: String(team.captain_class ?? "").trim() },
+    { role: "Игрок 2", nick: String(team.player2_nick ?? "").trim(), klass: String(team.player2_class ?? "").trim() },
+    { role: "Игрок 3", nick: String(team.player3_nick ?? "").trim(), klass: String(team.player3_class ?? "").trim() },
+    ...(String(team.reserve_nick ?? "").trim() && String(team.reserve_class ?? "").trim()
+      ? [{ role: "Запасной", nick: String(team.reserve_nick).trim(), klass: String(team.reserve_class).trim() }]
+      : [])
+  ];
+}
+
+export function buildSnapshotPatch(team = {}) {
+  return {
+    team_name: String(team.team_name ?? "").trim(),
+    roster: buildRoster(team)
+  };
+}
+
 export function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {

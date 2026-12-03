@@ -32,6 +32,22 @@ test("Cloudflare and Netlify tournament catalogs stay identical", () => {
   assert.deepEqual(cloudflare.MAP_LABELS, netlify.MAP_LABELS);
 });
 
+test("Cloudflare and Netlify build identical team snapshots", () => {
+  const team = {
+    team_name: " Spirit ",
+    captain_nick: " klayd ",
+    captain_class: "9a",
+    player2_nick: "4ebyrek",
+    player2_class: "9a",
+    player3_nick: "arishkwq",
+    player3_class: "9a",
+    reserve_nick: "reserve",
+    reserve_class: "10a"
+  };
+  assert.deepEqual(cloudflare.buildRoster(team), netlify.buildRoster(team));
+  assert.deepEqual(cloudflare.buildSnapshotPatch(team), netlify.buildSnapshotPatch(team));
+});
+
 for (const count of counts) {
   test(`Cloudflare bracket matches Netlify bracket for ${count} teams`, () => {
     const teams = Array.from({ length: count }, (_, i) => ({ id: `team-${i + 1}` }));

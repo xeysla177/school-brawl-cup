@@ -180,12 +180,16 @@ document.addEventListener("DOMContentLoaded", () => {
         await adminCall({ action: "update", id, patch: { status: "approved", is_public: false } });
         showNotice("Команда подтверждена. Для показа на сайте нажмите «Опубликовать на сайте». ");
       } else if (action === "reject") {
-        await adminCall({ action: "update", id, patch: { status: "rejected", is_public: false } });
-        showNotice("Заявка отклонена.");
+        const result = await adminCall({ action: "update", id, patch: { status: "rejected", is_public: false } });
+        showNotice(result.in_active_bracket
+          ? "Заявка отклонена. Команда осталась в активной сетке — уберите её только вручную, если это нужно."
+          : "Заявка отклонена.");
       } else if (action === "publish") {
         const publish = button.dataset.public !== "true";
-        await adminCall({ action: "update", id, patch: { is_public: publish } });
-        showNotice(publish ? "Команда опубликована на сайте." : "Команда скрыта с сайта.");
+        const result = await adminCall({ action: "update", id, patch: { is_public: publish } });
+        showNotice(result.in_active_bracket && !publish
+          ? "Команда скрыта с сайта, но осталась в активной сетке."
+          : publish ? "Команда опубликована на сайте." : "Команда скрыта с сайта.");
       }
       await refreshTeams();
     } catch (error) {
@@ -203,8 +207,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const patch = Object.fromEntries(new FormData(form).entries());
     save.disabled = true;
     try {
-      await adminCall({ action: "update", id: form.dataset.id, patch });
-      showNotice("Данные команды обновлены.");
+      const result = await adminCall({ action: "update", id: form.dataset.id, patch });
+      showNotice(result.synced
+        ? "Данные команды обновлены и сразу синхронизированы с активной сеткой."
+        : result.in_active_bracket
+          ? "Данные команды обновлены. Команда есть в активной сетке — нажмите «Синхронизировать команды» в настройках."
+          : "Данные команды обновлены.");
       await refreshTeams();
     } catch (error) {
       showNotice(error.message, true);

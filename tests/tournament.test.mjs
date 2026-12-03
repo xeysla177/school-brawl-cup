@@ -1,6 +1,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildBracket, getPlacements, RANKED_MAPS, MAP_LABELS } from "../netlify/functions/_tournament.mjs";
+import { buildBracket, getPlacements, RANKED_MAPS, MAP_LABELS, buildRoster, buildSnapshotPatch } from "../netlify/functions/_tournament.mjs";
+
+const sampleTeam = {
+  team_name: "Spirit",
+  captain_nick: "qq | klayd",
+  captain_class: "9a",
+  player2_nick: "Ip | 4ebyrek",
+  player2_class: "9a",
+  player3_nick: "arishkwq",
+  player3_class: "9a",
+  reserve_nick: "",
+  reserve_class: ""
+};
+
+test("roster snapshot is built from the current team fields", () => {
+  assert.deepEqual(buildRoster(sampleTeam), [
+    { role: "Капитан", nick: "qq | klayd", klass: "9a" },
+    { role: "Игрок 2", nick: "Ip | 4ebyrek", klass: "9a" },
+    { role: "Игрок 3", nick: "arishkwq", klass: "9a" }
+  ]);
+  assert.deepEqual(buildSnapshotPatch(sampleTeam), {
+    team_name: "Spirit",
+    roster: buildRoster(sampleTeam)
+  });
+});
+
+test("roster snapshot keeps a reserve only when both fields are set", () => {
+  assert.equal(buildRoster({ ...sampleTeam, reserve_nick: "mo", reserve_class: "9b" }).length, 4);
+  assert.equal(buildRoster({ ...sampleTeam, reserve_nick: "mo", reserve_class: "" }).length, 3);
+});
 
 function teams(count) {
   return Array.from({ length: count }, (_, i) => ({ id: `team-${i + 1}` }));
