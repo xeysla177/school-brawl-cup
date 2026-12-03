@@ -76,6 +76,7 @@
   .bracket-columns{gap:38px}
   .bracket-column{width:238px;flex-basis:238px}
   .bracket-node-list{--bracket-slot:146px}
+  .podium-cards{grid-template-columns:1fr}
   .podium-card{padding:11px}
   .podium-card b{font-size:11px}
   .bracket-guide>small{font-size:8px}
