@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { API, $, escapeHTML, setMessage, rosterEntries } = window.SBC;
+  const { API, $, escapeHTML, setMessage, rosterEntries, iconPickerHTML, teamIconHTML, iconFor } = window.SBC;
   const loginPanel = $("#login-panel");
   const dashboard = $("#dashboard");
   const loginForm = $("#login-form");
@@ -91,12 +91,15 @@ document.addEventListener("DOMContentLoaded", () => {
       ["player3_class", "Класс игрока 3"], ["reserve_nick", "Ник запасного"], ["reserve_class", "Класс запасного"]
     ];
     const editFields = fields.map(([key, label]) => `<label>${label}<input name="${key}" maxlength="${key.includes("class") ? 12 : key === "team_name" ? 32 : 24}" value="${escapeHTML(team[key] || "")}"></label>`).join("");
+    const iconField = typeof iconPickerHTML === "function"
+      ? `<div class="admin-edit-icons"><span class="field-label">Эмблема команды</span>${iconPickerHTML(iconFor(team).id, "team_icon")}</div>`
+      : "";
     const date = team.created_at ? new Date(team.created_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : "";
     return `<article class="admin-team-card" data-id="${team.id}">
-      <div class="admin-team-head"><div class="admin-team-title"><span>№${escapeHTML(team.team_number)}</span><h4>${escapeHTML(team.team_name)}</h4></div><span class="status-pill status-${escapeHTML(team.status)}">${statusLabel(team.status)}</span></div>
+      <div class="admin-team-head"><div class="admin-team-title">${teamIconHTML(team, "sm")}<span>№${escapeHTML(team.team_number)}</span><h4>${escapeHTML(team.team_name)}</h4></div><span class="status-pill status-${escapeHTML(team.status)}">${statusLabel(team.status)}</span></div>
       <div class="admin-team-roster">${entries}</div>
       <div class="admin-team-actions">${actions.join("")}</div>
-      <details class="admin-edit"><summary>Редактировать данные команды</summary><form class="admin-edit-form" data-id="${team.id}"><div class="admin-edit-grid">${editFields}</div><button class="admin-action admin-edit-save" type="submit">Сохранить изменения</button></form></details>
+      <details class="admin-edit"><summary>Редактировать данные команды</summary><form class="admin-edit-form" data-id="${team.id}"><div class="admin-edit-grid">${iconField}${editFields}</div><button class="admin-action admin-edit-save" type="submit">Сохранить изменения</button></form></details>
       <div class="team-meta"><span>${team.is_public ? "ОПУБЛИКОВАНА" : "НЕ ОПУБЛИКОВАНА"}</span><span>${escapeHTML(date)}</span></div>
     </article>`;
   }

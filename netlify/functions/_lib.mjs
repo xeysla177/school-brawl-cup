@@ -1,3 +1,5 @@
+import { isTeamIcon } from "../../shared/team-icons.js";
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 export function json(statusCode, payload, extraHeaders = {}) {
@@ -77,6 +79,7 @@ export function validateTeam(body) {
     player3_class: cleanText(body.player3_class, 12),
     reserve_nick: cleanText(body.reserve_nick, 24),
     reserve_class: cleanText(body.reserve_class, 12),
+    team_icon: cleanText(body.team_icon, 24),
     submission_token: cleanText(body.submission_token, 50)
   };
   const required = ["team_name", "captain_nick", "captain_class", "player2_nick", "player2_class", "player3_nick", "player3_class"];
@@ -87,6 +90,9 @@ export function validateTeam(body) {
   }
   if (Boolean(team.reserve_nick) !== Boolean(team.reserve_class)) {
     return { error: "Для запасного игрока укажите и ник, и класс — либо оставьте оба поля пустыми." };
+  }
+  if (team.team_icon && !isTeamIcon(team.team_icon)) {
+    return { error: "Выберите эмблему из предложенного набора." };
   }
   return { team };
 }

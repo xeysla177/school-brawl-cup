@@ -3,6 +3,7 @@ import {
   supabaseRequest, cleanText, adminError
 } from "./_lib.mjs";
 import { RANKED_MAPS, shuffle, buildBracket, getPlacements } from "./_tournament.mjs";
+import { normalizeTeamIcon } from "../../shared/team-icons.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -124,7 +125,7 @@ async function createTournament(body, env) {
   }
 
   const published = await supabaseRequest(
-    "teams?select=id,team_number,team_name,captain_nick,captain_class,player2_nick,player2_class,player3_nick,player3_class,reserve_nick,reserve_class&status=eq.approved&is_public=eq.true&order=team_number.asc",
+    "teams?select=id,team_number,team_name,team_icon,captain_nick,captain_class,player2_nick,player2_class,player3_nick,player3_class,reserve_nick,reserve_class&status=eq.approved&is_public=eq.true&order=team_number.asc",
     { env }
   );
 
@@ -162,6 +163,7 @@ async function createTournament(body, env) {
       source_team_id: team.id,
       team_number: team.team_number,
       team_name: team.team_name,
+      team_icon: normalizeTeamIcon(team.team_icon),
       roster: [
         { role: "Капитан", nick: team.captain_nick, klass: team.captain_class },
         { role: "Игрок 2", nick: team.player2_nick, klass: team.player2_class },

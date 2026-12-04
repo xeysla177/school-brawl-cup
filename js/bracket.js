@@ -12,6 +12,13 @@
     return String(map || "");
   };
 
+  const teamIcon = (team, size = "sm") => {
+    if (typeof window !== "undefined" && window.SBC && typeof window.SBC.teamIconHTML === "function") {
+      return window.SBC.teamIconHTML(team, size);
+    }
+    return "";
+  };
+
   const stateLabel = (status) => ({
     completed: "ЗАВЕРШЁН", bye: "ПРОХОД БЕЗ МАТЧА", live: "ИДЁТ МАТЧ", pending: "ОЖИДАЕТ"
   })[status] || "ОЖИДАЕТ";
@@ -68,6 +75,7 @@
 
     return `<div class="esports-team${isWinner ? " is-winner" : ""}${team ? "" : " is-empty"}">
       <span class="esports-seed">${seed}</span>
+      ${team ? teamIcon(team, "xs") : ""}
       <span class="esports-team-name">${escapeHTML(name)}</span>
       <span class="esports-score">${score === null || score === undefined || score === "" ? "—" : escapeHTML(score)}</span>
       ${roster ? `<span class="esports-roster">${escapeHTML(roster)}</span>` : ""}
@@ -111,9 +119,12 @@
       if (!team) return "";
       return `<article class="podium-card ${modifier}">
         <span class="podium-medal">${medal}</span>
-        <span class="podium-label">${label}</span>
-        <b>${escapeHTML(team.team_name)}</b>
-        <small>${escapeHTML(rosterLine(team) || "Состав команды")}</small>
+        <div class="podium-copy">
+          <span class="podium-label">${label}</span>
+          <b>${escapeHTML(team.team_name)}</b>
+          <small>${escapeHTML(rosterLine(team) || "Состав команды")}</small>
+        </div>
+        ${teamIcon(team, "xl")}
       </article>`;
     };
     const cards = [

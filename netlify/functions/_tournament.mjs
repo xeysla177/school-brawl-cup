@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { normalizeTeamIcon } from "../../shared/team-icons.js";
 
 
 export const MAP_LABELS = Object.freeze({
@@ -51,7 +52,8 @@ export function buildRoster(team = {}) {
 export function buildSnapshotPatch(team = {}) {
   return {
     team_name: String(team.team_name ?? "").trim(),
-    roster: buildRoster(team)
+    roster: buildRoster(team),
+    team_icon: normalizeTeamIcon(team.team_icon)
   };
 }
 

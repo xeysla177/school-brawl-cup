@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { API, $, escapeHTML } = window.SBC;
+  const { API, $, escapeHTML, teamIconHTML } = window.SBC;
   const root = $("#admin-archive-list");
   if (!root) return;
 
@@ -13,11 +13,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const tournament = item.tournament || {};
     const teams = item.teams || [];
     const placements = item.placements || {};
-    const nameOf = id => teams.find(team => team.id === id)?.team_name || "—";
+    const teamOf = id => teams.find(team => team.id === id);
+    const medal = (id, emoji) => {
+      const team = teamOf(id);
+      if (!team) return "";
+      return `<span>${emoji} ${teamIconHTML(team, "xs")} ${escapeHTML(team.team_name)}</span>`;
+    };
     const medals = [
-      placements.first ? `<span>🥇 ${escapeHTML(nameOf(placements.first))}</span>` : "",
-      placements.second ? `<span>🥈 ${escapeHTML(nameOf(placements.second))}</span>` : "",
-      ...(placements.third || []).map(id => `<span>🥉 ${escapeHTML(nameOf(id))}</span>`)
+      medal(placements.first, "🥇"),
+      medal(placements.second, "🥈"),
+      ...(placements.third || []).map(id => medal(id, "🥉"))
     ].filter(Boolean).join("");
 
     return `<article class="archive-card">

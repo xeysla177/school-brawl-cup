@@ -47,7 +47,8 @@
 .archive-facts span{font-size:9px;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:6px}
 .archive-facts b{color:var(--yellow)}
 .archive-medals{display:flex;flex-wrap:wrap;gap:6px}
-.archive-medals span{font-size:9px;color:#e8e4f5;background:rgba(155,112,255,.12);border-radius:6px;padding:5px 8px}
+.archive-medals>span{display:inline-flex;align-items:center;gap:5px;font-size:9px;color:#e8e4f5;background:rgba(155,112,255,.12);border-radius:6px;padding:5px 8px}
+.archive-medals .team-emblem{vertical-align:middle}
 .archive-card>.admin-action{justify-self:start}
 
 @media(max-width:900px){

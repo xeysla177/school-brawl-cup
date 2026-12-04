@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const { API, $, escapeHTML, bracketHTML } = window.SBC;
+  const { API, $, escapeHTML, bracketHTML, teamIconHTML } = window.SBC;
   const activeView = $("#active-view");
   const placeView = $("#place-view");
   const historyView = $("#history-view");
@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="tournament-date">${escapeHTML(dateText(tournament.starts_at))}</p>
       </div>
       ${champion
-        ? `<div class="champion-card"><span>🏆 ЧЕМПИОН</span><b>${escapeHTML(champion.team_name)}</b></div>`
+        ? `<div class="champion-card"><span>🏆 ЧЕМПИОН</span><div class="champion-team">${teamIconHTML(champion, "sm")}<b>${escapeHTML(champion.team_name)}</b></div></div>`
         : `<div class="tournament-live-state">${archived ? "ЗАВЕРШЁН" : "ТУРНИР ИДЁТ"}</div>`}
     </div>
     ${bracketHTML(data)}
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <h3>УЧАСТНИКИ ТУРНИРА</h3>
       <div class="tournament-team-grid">${teams.map(team =>
         `<article class="tournament-team-card">
-          <div><span>КОМАНДА №${escapeHTML(team.team_number)}</span><b>${escapeHTML(team.team_name)}</b></div>
+          <div class="tournament-team-head">${teamIconHTML(team, "sm")}<div><span>КОМАНДА №${escapeHTML(team.team_number)}</span><b>${escapeHTML(team.team_name)}</b></div></div>
           ${rosterHTML(team)}
         </article>`
       ).join("")}</div>

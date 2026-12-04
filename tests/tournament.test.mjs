@@ -22,8 +22,15 @@ test("roster snapshot is built from the current team fields", () => {
   ]);
   assert.deepEqual(buildSnapshotPatch(sampleTeam), {
     team_name: "Spirit",
-    roster: buildRoster(sampleTeam)
+    roster: buildRoster(sampleTeam),
+    team_icon: null
   });
+});
+
+test("snapshot keeps only a catalog emblem id", () => {
+  assert.equal(buildSnapshotPatch({ ...sampleTeam, team_icon: "wolf" }).team_icon, "wolf");
+  assert.equal(buildSnapshotPatch({ ...sampleTeam, team_icon: "not-real" }).team_icon, null);
+  assert.equal(buildSnapshotPatch({ ...sampleTeam, team_icon: "" }).team_icon, null);
 });
 
 test("roster snapshot keeps a reserve only when both fields are set", () => {

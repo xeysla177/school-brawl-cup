@@ -3,6 +3,7 @@
   supabaseRequest, cleanText, adminError
 } from "../../shared/lib.js";
 import { buildSnapshotPatch } from "../../shared/tournament.js";
+import { isTeamIcon } from "../../shared/team-icons.js";
 
 const EDITABLE_TEXT = {
   team_name: 32,
@@ -12,7 +13,7 @@ const EDITABLE_TEXT = {
   reserve_nick: 24, reserve_class: 12
 };
 
-const TEAM_COLUMNS = "team_name,captain_nick,captain_class,player2_nick,player2_class,player3_nick,player3_class,reserve_nick,reserve_class";
+const TEAM_COLUMNS = "team_name,team_icon,captain_nick,captain_class,player2_nick,player2_class,player3_nick,player3_class,reserve_nick,reserve_class";
 
 async function activeTournamentId(env) {
   const rows = await supabaseRequest(
@@ -121,9 +122,14 @@ export async function onRequest({ request, env: runtimeEnv }) {
         if (typeof body.patch.is_public !== "boolean") return json(400, { error: "Недопустимое значение публикации." });
         patch.is_public = body.patch.is_public;
       }
+      if (Object.hasOwn(body.patch, "team_icon")) {
+        const icon = String(body.patch.team_icon || "").trim();
+        if (icon && !isTeamIcon(icon)) return json(400, { error: "Выберите эмблему из предложенного набора." });
+        patch.team_icon = icon || null;
+      }
       if (Object.keys(patch).length === 0) return json(400, { error: "Нет данных для изменения." });
       const currentRows = await supabaseRequest(
-        `teams?select=status,${Object.keys(EDITABLE_TEXT).join(",")}&id=eq.${encodeURIComponent(id)}&limit=1`,
+        `teams?select=status,team_icon,${Object.keys(EDITABLE_TEXT).join(",")}&id=eq.${encodeURIComponent(id)}&limit=1`,
         { env }
       );
       const current = currentRows?.[0];
@@ -142,7 +148,8 @@ export async function onRequest({ request, env: runtimeEnv }) {
       if (patch.is_public === true && effectiveStatus !== "approved") {
         return json(400, { error: "Сначала подтвердите заявку, затем публикуйте её." });
       }
-      const textChanged = Object.keys(EDITABLE_TEXT).some((key) => Object.hasOwn(patch, key));
+      const textChanged = Object.hasOwn(patch, "team_icon") ||
+        Object.keys(EDITABLE_TEXT).some((key) => Object.hasOwn(patch, key));
       await supabaseRequest(`teams?id=eq.${encodeURIComponent(id)}`, {
         method: "PATCH", body: patch, prefer: "return=minimal", env
       });

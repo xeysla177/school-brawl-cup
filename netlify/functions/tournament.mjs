@@ -1,7 +1,7 @@
 import { json, methodNotAllowed, getEnv, supabaseRequest, adminError } from "./_lib.mjs";
 import { getPlacements } from "./_tournament.mjs";
 
-const TEAM_COLUMNS = "id,tournament_id,source_team_id,team_number,team_name,roster,seed";
+const TEAM_COLUMNS = "id,tournament_id,source_team_id,team_number,team_name,team_icon,roster,seed";
 const MATCH_COLUMNS = "id,tournament_id,round_number,match_number,team1_id,team2_id,winner_team_id,score1,score2,mode,map,selection_method,status,next_match_id,next_slot";
 
 async function tournamentDetails(tournament, env) {

@@ -32,7 +32,12 @@ export async function onRequest({ request, env: runtimeEnv }) {
       return json(429, { error: "С этого подключения отправлено слишком много заявок. Попробуйте позже." });
     }
 
-    const record = { ...validation.team, status: "pending", is_public: false };
+    const record = {
+      ...validation.team,
+      team_icon: validation.team.team_icon || null,
+      status: "pending",
+      is_public: false
+    };
     await supabaseRequest("teams?on_conflict=submission_token", {
       method: "POST",
       body: record,

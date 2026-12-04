@@ -40,3 +40,9 @@ test("input lengths are capped server-side", () => {
   const result = validateTeam({ ...valid, team_name: "X".repeat(80) });
   assert.equal(result.team.team_name.length, 32);
 });
+
+test("team emblem must come from the catalog", () => {
+  assert.equal(validateTeam({ ...valid, team_icon: "wolf" }).team.team_icon, "wolf");
+  assert.equal(validateTeam({ ...valid, team_icon: "" }).team.team_icon, "");
+  assert.match(validateTeam({ ...valid, team_icon: "not-real" }).error, /эмблему/i);
+});

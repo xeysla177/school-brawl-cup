@@ -13,6 +13,7 @@ const teamId = "11111111-1111-4111-8111-111111111111";
 const currentTeam = {
   status: "approved",
   team_name: "Old name",
+  team_icon: "wolf",
   captain_nick: "Alpha",
   captain_class: "9a",
   player2_nick: "Bravo",
@@ -83,7 +84,8 @@ test("editing a team updates only the active bracket snapshot", async () => {
         { role: "Капитан", nick: "NewAlpha", klass: "9a" },
         { role: "Игрок 2", nick: "Bravo", klass: "9b" },
         { role: "Игрок 3", nick: "Charlie", klass: "9v" }
-      ]
+      ],
+      team_icon: "wolf"
     });
     assert.ok(patches[0].target.includes("id=eq.entry-1"));
   });
@@ -132,5 +134,6 @@ test("sync_all refreshes every team in the active tournament", async () => {
     assert.deepEqual(result, { ok: true, synced: 1, total: 1 });
     assert.equal(patches.length, 1);
     assert.equal(patches[0].team_name, "Fresh name");
+    assert.equal(patches[0].team_icon, "wolf");
   });
 });

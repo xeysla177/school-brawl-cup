@@ -1,12 +1,47 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  const { request, $, setMessage } = window.SBC;
+  const {
+    request, $, escapeHTML, setMessage,
+    iconPickerHTML, teamIconHTML, randomTeamName, randomTeamIcon, normalizeTeamIcon
+  } = window.SBC;
   const form = $("#registration-form");
   if (!form) return;
   const submit = $("#submit-button");
   const message = $("#form-message");
   const state = $("#registration-state");
+  const nameInput = $("#team_name");
+  const picker = $("#emblem-picker");
+  const preview = $("#team-preview");
+  const randomButton = $("#random-name");
+  const DEFAULT_ICON = "lightning";
   let registrationOpen = false;
   let submissionToken = null;
+
+  if (picker && typeof iconPickerHTML === "function") {
+    picker.innerHTML = iconPickerHTML(DEFAULT_ICON);
+  }
+
+  function selectedIcon() {
+    return normalizeTeamIcon(form.querySelector('input[name="team_icon"]:checked')?.value) || DEFAULT_ICON;
+  }
+
+  function updatePreview() {
+    if (!preview || typeof teamIconHTML !== "function") return;
+    const name = String(nameInput?.value || "").trim();
+    preview.classList.toggle("is-empty", !name);
+    preview.innerHTML = `${teamIconHTML({ team_icon: selectedIcon(), team_name: name, team_number: 0 }, "lg")}
+      <span class="team-preview-copy"><b>${escapeHTML(name || "НАЗВАНИЕ КОМАНДЫ")}</b><small>${name ? "Так команда будет выглядеть на сайте" : "Введите название и выберите эмблему"}</small></span>`;
+  }
+
+  randomButton?.addEventListener("click", () => {
+    if (nameInput) nameInput.value = randomTeamName(nameInput.value);
+    const nextIcon = randomTeamIcon(selectedIcon());
+    const radio = form.querySelector(`input[name="team_icon"][value="${nextIcon}"]`);
+    if (radio) radio.checked = true;
+    submissionToken = null;
+    updatePreview();
+  });
+
+  updatePreview();
 
   try {
     const result = await request("status");
@@ -27,7 +62,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     setMessage(message, "Не удалось проверить статус регистрации. Обновите страницу позже.", "error");
   }
 
-  form.addEventListener("input", () => { if (!submit.disabled) submissionToken = null; });
+  form.addEventListener("input", () => {
+    if (!submit.disabled) submissionToken = null;
+    updatePreview();
+  });
+  form.addEventListener("change", updatePreview);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -58,6 +97,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       setMessage(message, result.message || "Заявка успешно отправлена!", "success");
       form.reset();
       submissionToken = null;
+      updatePreview();
       submit.innerHTML = 'ЗАЯВКА ОТПРАВЛЕНА <span>✓</span>';
     } catch (error) {
       setMessage(message, error.message, "error");

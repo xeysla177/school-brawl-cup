@@ -66,8 +66,11 @@
         <span class="person-nick">${escapeHTML(player.nick)}${player.role === "Капитан" ? " · капитан" : ""}</span>
         <span class="person-class">${escapeHTML(player.klass)}</span>
       </div>`).join("");
+    const icon = typeof window.SBC?.teamIconHTML === "function"
+      ? window.SBC.teamIconHTML(team, "md")
+      : "";
     return `<article class="team-card">
-      <div class="team-card-top"><span class="team-number">TEAM №${escapeHTML(team.team_number)}</span><span class="team-badge">ПОДТВЕРЖДЕНА</span></div>
+      <div class="team-card-top"><div class="team-card-id">${icon}<span class="team-number">TEAM №${escapeHTML(team.team_number)}</span></div><span class="team-badge">ПОДТВЕРЖДЕНА</span></div>
       <h3>${escapeHTML(team.team_name)}</h3>
       <div class="roster-list">${entries}</div>
       <div class="team-meta"><span>${team.reserve_nick ? "3 + 1 ЗАПАСНОЙ" : "3 ОСНОВНЫХ ИГРОКА"}</span><span>SBC · 2026</span></div>
