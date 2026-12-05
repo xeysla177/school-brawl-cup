@@ -49,56 +49,103 @@ async function withFetch(handler, run) {
   }
 }
 
-function ok(data) {
-  return { ok: true, status: 200, json: async () => data };
-}
-
-test("editing a team updates only the active bracket snapshot", async () => {
+test("editing a team updates the active bracket and completed archives", async () => {
   const patches = [];
   await withFetch(async (url, init = {}) => {
     const target = String(url);
+    const method = init.method || "GET";
     if (target.includes("/auth/v1/user")) return reply({ email: "admin@example.com" });
-    if (target.includes("/rest/v1/teams?select=status") && init.method !== "PATCH") return reply([currentTeam]);
-    if (target.includes("/rest/v1/tournaments?select=id")) return reply([{ id: "tournament-1" }]);
-    if (target.includes("/rest/v1/tournament_teams?select=id")) return reply([{ id: "entry-1" }]);
-    if (target.includes("/rest/v1/tournament_teams?")) {
+    if (target.includes("/rest/v1/teams?select=status") && method === "GET") return reply([currentTeam]);
+    if (target.includes("/rest/v1/tournament_teams?select=id,tournament_id") && method === "GET") {
+      return reply([
+        { id: "entry-active", tournament_id: "tournament-1" },
+        { id: "entry-archive", tournament_id: "tournament-0" }
+      ]);
+    }
+    if (target.includes("/rest/v1/tournaments?select=id") && method === "GET") return reply([{ id: "tournament-1" }]);
+    if (target.includes("/rest/v1/tournament_teams?") && method === "PATCH") {
       patches.push({ target, body: JSON.parse(init.body) });
       return reply(null, 204);
     }
-    if (target.includes("/rest/v1/teams?")) return reply(null, 204);
-    throw new Error(`Unexpected fetch: ${target} ${init.method || "GET"}`);
+    if (target.includes("/rest/v1/teams?") && method === "PATCH") return reply(null, 204);
+    throw new Error(`Unexpected fetch: ${target} ${method}`);
   }, async () => {
     const response = await admin({ request: adminRequest({
       action: "update",
       id: teamId,
-      patch: { team_name: "NEW NAME", captain_nick: "NewAlpha" }
+      patch: { team_name: "NEW NAME", player2_nick: "NewBravo" }
     }), env });
     const result = await response.json();
     assert.equal(response.status, 200);
     assert.equal(result.synced, true);
     assert.equal(result.in_active_bracket, true);
-    assert.equal(patches.length, 1);
-    assert.deepEqual(patches[0].body, {
-      team_name: "NEW NAME",
-      roster: [
-        { role: "Капитан", nick: "NewAlpha", klass: "9a" },
-        { role: "Игрок 2", nick: "Bravo", klass: "9b" },
-        { role: "Игрок 3", nick: "Charlie", klass: "9v" }
-      ],
-      team_icon: "wolf"
-    });
-    assert.ok(patches[0].target.includes("id=eq.entry-1"));
+    assert.equal(result.synced_entries, 2);
+    assert.equal(result.synced_tournaments, 2);
+    assert.equal(patches.length, 2);
+    assert.ok(patches.some(item => item.target.includes("id=eq.entry-active")));
+    assert.ok(patches.some(item => item.target.includes("id=eq.entry-archive")));
+    for (const patch of patches) {
+      assert.deepEqual(patch.body, {
+        team_name: "NEW NAME",
+        roster: [
+          { role: "Капитан", nick: "Alpha", klass: "9a" },
+          { role: "Игрок 2", nick: "NewBravo", klass: "9b" },
+          { role: "Игрок 3", nick: "Charlie", klass: "9v" }
+        ],
+        team_icon: "wolf"
+      });
+    }
   });
 });
 
-test("editing a team without an active tournament reports no sync", async () => {
+test("editing a team updates a completed archive when no tournament is active", async () => {
+  const patches = [];
   await withFetch(async (url, init = {}) => {
     const target = String(url);
+    const method = init.method || "GET";
     if (target.includes("/auth/v1/user")) return reply({ email: "admin@example.com" });
-    if (target.includes("/rest/v1/teams?select=status") && init.method !== "PATCH") return reply([currentTeam]);
-    if (target.includes("/rest/v1/tournaments?select=id")) return reply([]);
-    if (target.includes("/rest/v1/teams?")) return reply(null, 204);
-    throw new Error(`Unexpected fetch: ${target} ${init.method || "GET"}`);
+    if (target.includes("/rest/v1/teams?select=status") && method === "GET") return reply([currentTeam]);
+    if (target.includes("/rest/v1/tournament_teams?select=id,tournament_id") && method === "GET") {
+      return reply([{ id: "entry-archive", tournament_id: "tournament-0" }]);
+    }
+    if (target.includes("/rest/v1/tournaments?select=id") && method === "GET") return reply([]);
+    if (target.includes("/rest/v1/tournament_teams?") && method === "PATCH") {
+      patches.push({ target, body: JSON.parse(init.body) });
+      return reply(null, 204);
+    }
+    if (target.includes("/rest/v1/teams?") && method === "PATCH") return reply(null, 204);
+    throw new Error(`Unexpected fetch: ${target} ${method}`);
+  }, async () => {
+    const response = await admin({ request: adminRequest({
+      action: "update",
+      id: teamId,
+      patch: { team_name: "spirit" }
+    }), env });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.synced, true);
+    assert.equal(result.in_active_bracket, false);
+    assert.equal(result.synced_entries, 1);
+    assert.equal(patches.length, 1);
+    assert.ok(patches[0].target.includes("id=eq.entry-archive"));
+    assert.equal(patches[0].body.team_name, "spirit");
+  });
+});
+
+test("editing a team outside every bracket leaves snapshots untouched", async () => {
+  const patches = [];
+  await withFetch(async (url, init = {}) => {
+    const target = String(url);
+    const method = init.method || "GET";
+    if (target.includes("/auth/v1/user")) return reply({ email: "admin@example.com" });
+    if (target.includes("/rest/v1/teams?select=status") && method === "GET") return reply([currentTeam]);
+    if (target.includes("/rest/v1/tournament_teams?select=id,tournament_id") && method === "GET") return reply([]);
+    if (target.includes("/rest/v1/tournament_teams?") && method === "PATCH") {
+      patches.push(target);
+      return reply(null, 204);
+    }
+    if (target.includes("/rest/v1/teams?") && method === "PATCH") return reply(null, 204);
+    throw new Error(`Unexpected fetch: ${target} ${method}`);
   }, async () => {
     const response = await admin({ request: adminRequest({
       action: "update",
@@ -109,31 +156,44 @@ test("editing a team without an active tournament reports no sync", async () => 
     assert.equal(response.status, 200);
     assert.equal(result.synced, false);
     assert.equal(result.in_active_bracket, false);
+    assert.equal(patches.length, 0);
   });
 });
 
-test("sync_all refreshes every team in the active tournament", async () => {
+test("sync_all refreshes every team across active and archived tournaments", async () => {
   const patches = [];
+  let teamFetches = 0;
   await withFetch(async (url, init = {}) => {
     const target = String(url);
+    const method = init.method || "GET";
     if (target.includes("/auth/v1/user")) return reply({ email: "admin@example.com" });
-    if (target.includes("/rest/v1/tournaments?select=id")) return reply([{ id: "tournament-1" }]);
-    if (target.includes("/rest/v1/tournament_teams?select=id,source_team_id")) {
-      return reply([{ id: "entry-1", source_team_id: teamId }]);
+    if (target.includes("/rest/v1/tournament_teams?select=id,source_team_id") && method === "GET") {
+      return reply([
+        { id: "entry-active", source_team_id: teamId },
+        { id: "entry-archive", source_team_id: teamId }
+      ]);
     }
-    if (target.includes("/rest/v1/teams?select=")) return reply([{ ...currentTeam, team_name: "Fresh name" }]);
-    if (target.includes("/rest/v1/tournament_teams?")) {
-      patches.push(JSON.parse(init.body));
+    if (target.includes("/rest/v1/teams?select=") && method === "GET") {
+      teamFetches += 1;
+      return reply([{ ...currentTeam, team_name: "Fresh name" }]);
+    }
+    if (target.includes("/rest/v1/tournament_teams?") && method === "PATCH") {
+      patches.push({ target, body: JSON.parse(init.body) });
       return reply(null, 204);
     }
-    throw new Error(`Unexpected fetch: ${target} ${init.method || "GET"}`);
+    throw new Error(`Unexpected fetch: ${target} ${method}`);
   }, async () => {
     const response = await admin({ request: adminRequest({ action: "sync_all" }), env });
     const result = await response.json();
     assert.equal(response.status, 200);
-    assert.deepEqual(result, { ok: true, synced: 1, total: 1 });
-    assert.equal(patches.length, 1);
-    assert.equal(patches[0].team_name, "Fresh name");
-    assert.equal(patches[0].team_icon, "wolf");
+    assert.deepEqual(result, { ok: true, synced: 2, total: 2 });
+    assert.equal(teamFetches, 1);
+    assert.equal(patches.length, 2);
+    assert.ok(patches.some(item => item.target.includes("id=eq.entry-active")));
+    assert.ok(patches.some(item => item.target.includes("id=eq.entry-archive")));
+    for (const patch of patches) {
+      assert.equal(patch.body.team_name, "Fresh name");
+      assert.equal(patch.body.team_icon, "wolf");
+    }
   });
 });

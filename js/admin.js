@@ -192,12 +192,12 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#sync-teams-button")?.addEventListener("click", async event => {
     const button = event.currentTarget;
     button.disabled = true;
-    showSyncNotice("Синхронизируем составы с активной сеткой…");
+    showSyncNotice("Синхронизируем составы с турнирными таблицами…");
     try {
       const result = await adminCall({ action: "sync_all" });
       showSyncNotice(result.total
-        ? `Обновлено команд в активной сетке: ${result.synced} из ${result.total}.`
-        : "Активная сетка не найдена — нечего синхронизировать.");
+        ? `Обновлено команд в турнирных таблицах: ${result.synced} из ${result.total}.`
+        : "Турнирные таблицы не найдены — нечего синхронизировать.");
     } catch (error) {
       showSyncNotice(error.message, true);
     } finally {
@@ -265,10 +265,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const result = await adminCall({ action: "update", id: form.dataset.id, patch });
       showNotice(result.synced
-        ? "Данные команды обновлены и сразу синхронизированы с активной сеткой."
-        : result.in_active_bracket
-          ? "Данные команды обновлены. Команда есть в активной сетке — нажмите «Синхронизировать команды» в настройках."
-          : "Данные команды обновлены.");
+        ? "Данные команды обновлены и синхронизированы с турнирными таблицами, включая архив."
+        : "Данные команды обновлены.");
       await refreshTeams();
     } catch (error) {
       showNotice(error.message, true);

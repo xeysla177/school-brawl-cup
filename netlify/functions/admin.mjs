@@ -23,44 +23,63 @@ async function activeTournamentId(env) {
   return rows?.[0]?.id || null;
 }
 
-async function activeSnapshotEntry(teamId, env) {
-  const tournamentId = await activeTournamentId(env);
-  if (!tournamentId) return null;
+// A team can appear in several brackets: the active tournament and any number
+// of completed archives. All of them reference the same source team, so an
+// edit has to update every snapshot, not just the active one.
+async function teamSnapshotEntries(teamId, env) {
   const rows = await supabaseRequest(
-    `tournament_teams?select=id&tournament_id=eq.${encodeURIComponent(tournamentId)}&source_team_id=eq.${encodeURIComponent(teamId)}&limit=1`,
+    `tournament_teams?select=id,tournament_id&source_team_id=eq.${encodeURIComponent(teamId)}`,
     { env }
   );
-  return rows?.[0] ? { id: rows[0].id, tournamentId } : null;
+  return rows || [];
 }
 
 async function syncTeamSnapshot(team, env, write = true) {
-  const entry = await activeSnapshotEntry(team.id, env);
-  if (!entry) return { synced: false, inActiveBracket: false };
+  const entries = await teamSnapshotEntries(team.id, env);
+  if (!entries.length) return { synced: false, inActiveBracket: false, tournaments: 0, entries: 0 };
+
+  const activeId = await activeTournamentId(env);
+  const inActiveBracket = Boolean(activeId) &&
+    entries.some(entry => entry.tournament_id === activeId);
+
   if (write) {
-    await supabaseRequest(`tournament_teams?id=eq.${encodeURIComponent(entry.id)}`, {
-      method: "PATCH",
-      body: buildSnapshotPatch(team),
-      prefer: "return=minimal",
-      env
-    });
+    const body = buildSnapshotPatch(team);
+    for (const entry of entries) {
+      await supabaseRequest(`tournament_teams?id=eq.${encodeURIComponent(entry.id)}`, {
+        method: "PATCH",
+        body,
+        prefer: "return=minimal",
+        env
+      });
+    }
   }
-  return { synced: write, inActiveBracket: true };
+
+  return {
+    synced: write,
+    inActiveBracket,
+    tournaments: new Set(entries.map(entry => entry.tournament_id)).size,
+    entries: entries.length
+  };
 }
 
 async function syncAllSnapshots(env) {
-  const tournamentId = await activeTournamentId(env);
-  if (!tournamentId) return { synced: 0, total: 0 };
   const entries = await supabaseRequest(
-    `tournament_teams?select=id,source_team_id&tournament_id=eq.${encodeURIComponent(tournamentId)}&source_team_id=not.is.null`,
+    "tournament_teams?select=id,source_team_id&source_team_id=not.is.null",
     { env }
   ) || [];
+  const teams = new Map();
   let synced = 0;
+
   for (const entry of entries) {
-    const rows = await supabaseRequest(
-      `teams?select=${TEAM_COLUMNS}&id=eq.${encodeURIComponent(entry.source_team_id)}&limit=1`,
-      { env }
-    );
-    const team = rows?.[0];
+    if (!entry.source_team_id) continue;
+    if (!teams.has(entry.source_team_id)) {
+      const rows = await supabaseRequest(
+        `teams?select=${TEAM_COLUMNS}&id=eq.${encodeURIComponent(entry.source_team_id)}&limit=1`,
+        { env }
+      );
+      teams.set(entry.source_team_id, rows?.[0] || null);
+    }
+    const team = teams.get(entry.source_team_id);
     if (!team) continue;
     await supabaseRequest(`tournament_teams?id=eq.${encodeURIComponent(entry.id)}`, {
       method: "PATCH",
@@ -157,7 +176,9 @@ export default async function handler(request) {
       return json(200, {
         ok: true,
         synced: sync.synced,
-        in_active_bracket: sync.inActiveBracket
+        in_active_bracket: sync.inActiveBracket,
+        synced_entries: sync.entries,
+        synced_tournaments: sync.tournaments
       });
     }
 
